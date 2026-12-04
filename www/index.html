@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sol Sniper Dashboard</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #0b1117; color: #e6edf3; padding-bottom: 72px; }
+    header { background: #111922; padding: 14px 16px; border-bottom: 1px solid #1f2d3d; display: flex; justify-content: space-between; align-items: center; }
+    .title { font-weight: bold; font-size: 16px; color: #38bdf8; }
+    .container { padding: 14px; }
+    .card { background: #121c27; border: 1px solid #223245; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .card h3 { margin: 0 0 10px 0; font-size: 15px; color: #f0f6fc; }
+    label { display: block; font-size: 12px; color: #9fb0c3; margin: 8px 0 4px; }
+    input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #2b3e54; background: #0b1117; color: #fff; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; margin-top: 12px; cursor: pointer; }
+    .btn-primary { background: #10b981; color: #062118; }
+    .btn-warn { background: #ef4444; color: #fff; }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111922; border-top: 1px solid #1f2d3d; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .nav button { margin: 0; border-radius: 0; background: transparent; color: #8b9bb0; font-size: 11px; padding: 10px 4px; }
+    .nav button.active { color: #10b981; background: #162230; }
+    .stat-row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 13px; }
+    .pos-item { border-top: 1px solid #223245; padding-top: 10px; margin-top: 10px; font-size: 13px; }
+    .pos-title { display: flex; justify-content: space-between; font-weight: bold; }
+    .green { color: #10b981; }
+    .red { color: #f87171; }
+    .note { font-size: 12px; color: #9fb0c3; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">SOL SNIPER • DEXSCREENER</div>
+    <div id="modeBadge" style="font-size:12px; color:#fbbf24;">SIMULASI</div>
+  </header>
+
+  <div class="container">
+    <!-- 1. BUY SETTINGS -->
+    <section id="tab-buy" class="tab-content active">
+      <div class="card">
+        <h3>1. Setting Beli Token</h3>
+        <label>Jumlah SOL</label>
+        <input id="buySol" type="number" step="0.01" value="0.25" />
+
+        <label>Slippage (%)</label>
+        <input id="buySlippage" type="number" step="0.1" value="2.0" />
+
+        <label>Priority Fee (SOL)</label>
+        <input id="buyPriorityFee" type="number" step="0.0001" value="0.0005" />
+
+        <label>Pilihan Scanner Token</label>
+        <select id="scanMode">
+          <option value="1">1. New Pair Token</option>
+          <option value="2">2. Trending Token</option>
+          <option value="3">3. Top Token</option>
+          <option value="4">4. Rising Token</option>
+        </select>
+
+        <button class="btn-primary" onclick="saveBuyConfig()">Simpan Setting Beli</button>
+        <div id="buyStatus" class="note" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- 2. SELL SETTINGS -->
+    <section id="tab-sell" class="tab-content">
+      <div class="card">
+        <h3>2. Setting Jual Otomatis (TP / SL)</h3>
+        <label>Berapa % dari Total Token Dijual</label>
+        <input id="sellPercent" type="number" min="1" max="100" value="100" />
+
+        <label>Take Profit / TP (%)</label>
+        <input id="tpPercent" type="number" step="1" value="30" />
+
+        <label>Stop Loss / SL (%)</label>
+        <input id="slPercent" type="number" step="1" value="15" />
+
+        <label>Sell Slippage (%)</label>
+        <input id="sellSlippage" type="number" step="0.1" value="3.0" />
+
+        <label>Sell Priority Fee (SOL)</label>
+        <input id="sellPriorityFee" type="number" step="0.0001" value="0.0008" />
+
+        <button class="btn-primary" onclick="saveSellConfig()">Simpan Setting Jual</button>
+        <div id="sellStatus" class="note" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- 3. INPUT KONTRAK TOKEN -->
+    <section id="tab-contract" class="tab-content">
+      <div class="card">
+        <h3>3. Scan Kontrak Token Solana</h3>
+        <label>Token Mint / Contract Address</label>
+        <input id="contractInput" type="text" placeholder="Masukkan alamat kontrak token Solana..." />
+        <button class="btn-blue" onclick="fetchTokenInfo()">Ambil Data dari DexScreener</button>
+        <div id="tokenPreview" class="note" style="margin-top:10px;">Belum ada data kontrak yang diambil.</div>
+        <button class="btn-primary" onclick="addSimulatedPosition()">Catat Posisi Simulasi (Tanpa Dana Asli)</button>
+      </div>
+    </section>
+
+    <!-- 4. AKUN / PORTFOLIO -->
+    <section id="tab-account" class="tab-content">
+      <div class="card">
+        <h3>4. Dasbor Akun & Posisi Aktif</h3>
+        <div class="stat-row"><span>Jumlah SOL (Simulasi):</span><strong id="solBalance">5.0000 SOL</strong></div>
+        <div class="stat-row"><span>Total Profit Berjalan:</span><strong id="totalPnl" class="green">+0.0000 SOL (0.0%)</strong></div>
+        <div class="stat-row"><span>Posisi Aktif (Belum Kena TP/SL):</span><strong id="activeCount">0</strong></div>
+        <button class="btn-blue" onclick="refreshPositions()">Refresh Harga DexScreener</button>
+        <button class="btn-warn" onclick="clearAllPositions()">Reset Posisi</button>
+      </div>
+
+      <div class="card">
+        <h3>Daftar Token Aktif</h3>
+        <div id="positionsList" class="note">Belum ada token aktif. Tambahkan lewat menu Kontrak.</div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <button id="btn-buy" class="active" onclick="switchTab('buy')">Buy</button>
+    <button id="btn-sell" onclick="switchTab('sell')">Sell</button>
+    <button id="btn-contract" onclick="switchTab('contract')">Kontrak</button>
+    <button id="btn-account" onclick="switchTab('account')">Akun</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'sol_sniper_state_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      buy: { sol: 0.25, slippage: 2.0, priorityFee: 0.0005, scanMode: '1' },
+      sell: { percent: 100, tp: 30, sl: 15, slippage: 3.0, priorityFee: 0.0008 },
+      solBalance: 5.0,
+      positions: []
+    };
+    let lastFetchedPair = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('btn-' + tab).classList.add('active');
+      if (tab === 'account') renderAccount();
+    }
+
+    function loadInputs() {
+      document.getElementById('buySol').value = state.buy.sol;
+      document.getElementById('buySlippage').value = state.buy.slippage;
+      document.getElementById('buyPriorityFee').value = state.buy.priorityFee;
+      document.getElementById('scanMode').value = state.buy.scanMode;
+
+      document.getElementById('sellPercent').value = state.sell.percent;
+      document.getElementById('tpPercent').value = state.sell.tp;
+      document.getElementById('slPercent').value = state.sell.sl;
+      document.getElementById('sellSlippage').value = state.sell.slippage;
+      document.getElementById('sellPriorityFee').value = state.sell.priorityFee;
+    }
+
+    function saveBuyConfig() {
+      state.buy = {
+        sol: parseFloat(document.getElementById('buySol').value) || 0.1,
+        slippage: parseFloat(document.getElementById('buySlippage').value) || 1.0,
+        priorityFee: parseFloat(document.getElementById('buyPriorityFee').value) || 0.0001,
+        scanMode: document.getElementById('scanMode').value
+      };
+      saveState();
+      document.getElementById('buyStatus').innerText = 'Setting beli tersimpan.';
+    }
+
+    function saveSellConfig() {
+      state.sell = {
+        percent: parseFloat(document.getElementById('sellPercent').value) || 100,
+        tp: parseFloat(document.getElementById('tpPercent').value) || 30,
+        sl: parseFloat(document.getElementById('slPercent').value) || 15,
+        slippage: parseFloat(document.getElementById('sellSlippage').value) || 2.0,
+        priorityFee: parseFloat(document.getElementById('sellPriorityFee').value) || 0.0005
+      };
+      saveState();
+      document.getElementById('sellStatus').innerText = 'Setting jual (TP/SL) tersimpan.';
+    }
+
+    async function fetchTokenInfo() {
+      const mint = document.getElementById('contractInput').value.trim();
+      const box = document.getElementById('tokenPreview');
+      if (!mint) {
+        box.innerText = 'Masukkan contract address token terlebih dahulu.';
+        return;
+      }
+      box.innerText = 'Mengambil data dari DexScreener...';
+      try {
+        const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(mint)}`);
+        const data = await res.json();
+        const solPairs = (data.pairs || []).filter(p => p.chainId === 'solana');
+        if (!solPairs.length) {
+          box.innerText = 'Pair Solana tidak ditemukan untuk alamat tersebut.';
+          lastFetchedPair = null;
+          return;
+        }
+        solPairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
+        const pair = solPairs[0];
+        lastFetchedPair = pair;
+        box.innerHTML = `
+          <div><strong>${pair.baseToken?.symbol || 'TOKEN'}</strong> (${pair.baseToken?.name || '-'})</div>
+          <div>DEX: ${pair.dexId || '-'}</div>
+          <div>Harga USD: $${Number(pair.priceUsd || 0).toFixed(8)}</div>
+          <div>Likuiditas: $${Number(pair.liquidity?.usd || 0).toLocaleString()}</div>
+          <div>Volume 24h: $${Number(pair.volume?.h24 || 0).toLocaleString()}</div>
+        `;
+      } catch (err) {
+        box.innerText = 'Gagal mengambil data: ' + err.message;
+      }
+    }
+
+    function addSimulatedPosition() {
+      if (!lastFetchedPair) {
+        alert('Ambil data token dari DexScreener dulu.');
+        return;
+      }
+      const solCost = state.buy.sol;
+      if (state.solBalance < solCost) {
+        alert('Saldo SOL simulasi tidak cukup.');
+        return;
+      }
+      const entryPriceUsd = parseFloat(lastFetchedPair.priceUsd) || 0;
+      if (entryPriceUsd <= 0) {
+        alert('Harga token tidak valid.');
+        return;
+      }
+      state.solBalance -= solCost;
+      state.positions.push({
+        id: Date.now(),
+        mint: lastFetchedPair.baseToken.address,
+        symbol: lastFetchedPair.baseToken.symbol,
+        entryPriceUsd,
+        currentPriceUsd: entryPriceUsd,
+        solCost,
+        tp: state.sell.tp,
+        sl: state.sell.sl
+      });
+      saveState();
+      alert('Posisi simulasi ditambahkan ke menu Akun.');
+    }
+
+    async function refreshPositions() {
+      for (const pos of state.positions) {
+        try {
+          const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(pos.mint)}`);
+          const data = await res.json();
+          const solPairs = (data.pairs || []).filter(p => p.chainId === 'solana');
+          if (solPairs.length) {
+            solPairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
+            pos.currentPriceUsd = parseFloat(solPairs[0].priceUsd) || pos.currentPriceUsd;
+          }
+        } catch (_) {}
+      }
+      saveState();
+      renderAccount();
+    }
+
+    function renderAccount() {
+      let totalPnlSol = 0;
+      let totalCostSol = 0;
+      const listEl = document.getElementById('positionsList');
+
+      if (!state.positions.length) {
+        listEl.innerHTML = 'Belum ada token aktif. Tambahkan lewat menu Kontrak.';
+      } else {
+        listEl.innerHTML = state.positions.map(pos => {
+          const pnlPct = ((pos.currentPriceUsd - pos.entryPriceUsd) / pos.entryPriceUsd) * 100;
+          const pnlSol = pos.solCost * (pnlPct / 100);
+          totalPnlSol += pnlSol;
+          totalCostSol += pos.solCost;
+          const colorClass = pnlPct >= 0 ? 'green' : 'red';
+          return `
+            <div class="pos-item">
+              <div class="pos-title">
+                <span>${pos.symbol}</span>
+                <span class="${colorClass}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}% (${pnlSol >= 0 ? '+' : ''}${pnlSol.toFixed(4)} SOL)</span>
+              </div>
+              <div>Modal: ${pos.solCost.toFixed(4)} SOL | TP: +${pos.tp}% | SL: -${pos.sl}%</div>
+              <div>Mint: ${pos.mint.slice(0, 8)}...</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const overallPct = totalCostSol > 0 ? (totalPnlSol / totalCostSol) * 100 : 0;
+      document.getElementById('solBalance').innerText = state.solBalance.toFixed(4) + ' SOL';
+      const pnlEl = document.getElementById('totalPnl');
+      pnlEl.innerText = `${totalPnlSol >= 0 ? '+' : ''}${totalPnlSol.toFixed(4)} SOL (${overallPct >= 0 ? '+' : ''}${overallPct.toFixed(2)}%)`;
+      pnlEl.className = totalPnlSol >= 0 ? 'green' : 'red';
+      document.getElementById('activeCount').innerText = state.positions.length;
+    }
+
+    function clearAllPositions() {
+      for (const pos of state.positions) {
+        state.solBalance += pos.solCost;
+      }
+      state.positions = [];
+      saveState();
+      renderAccount();
+    }
+
+    loadInputs();
+    renderAccount();
+  </script>
+</body>
+  </html>
