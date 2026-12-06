@@ -474,8 +474,9 @@
       historySold: []
     };
 
-    let state = loadState();
-    let expandedPositionId = null;
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
 
     function parseNum(val, fallback) {
       if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
@@ -487,10 +488,10 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) return cloneState(defaultState);
         const parsed = JSON.parse(raw);
         return {
-          ...structuredClone(defaultState),
+          ...cloneState(defaultState),
           ...parsed,
           buySetting: { ...defaultState.buySetting, ...(parsed.buySetting || {}) },
           sellSetting: { ...defaultState.sellSetting, ...(parsed.sellSetting || {}) },
@@ -498,12 +499,17 @@
           historySold: Array.isArray(parsed.historySold) ? parsed.historySold : []
         };
       } catch (_) {
-        return structuredClone(defaultState);
+        return cloneState(defaultState);
       }
     }
 
+    let state = loadState();
+    let expandedPositionId = null;
+
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
     }
 
     function showToast(msg) {
@@ -660,7 +666,7 @@
       showToast("Memperbarui harga & cek TP/SL...");
       let autoClosedCount = 0;
 
-      for (const pos of [...state.activePositions]) {
+      for (const pos of state.activePositions.slice()) {
         try {
           const latest = await fetchTokenFromDexScreener(pos.mint);
           const target = state.activePositions.find((p) => p.id === pos.id);
@@ -678,9 +684,7 @@
             closePositionToHistory(target.id, target.currentPrice, "SL");
             autoClosedCount++;
           }
-        } catch (_) {
-          // Lewati token yang gagal di-fetch pada putaran ini
-        }
+        } catch (_) {}
       }
 
       saveState();
@@ -695,6 +699,4 @@
     function handleSellAllYes() {
       if (state.activePositions.length === 0) {
         document.getElementById("sell-all-confirm").classList.remove("show");
-        showToast("Tidak ada token aktif untuk dijual.");
-        return;
-      }
+        showToast("Tidak ada token aktif untuk
