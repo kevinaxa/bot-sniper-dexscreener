@@ -64,7 +64,9 @@
     }
     ul.edu { margin: 8px 0 0; padding-left: 18px; color: var(--text); font-size: 13px; line-height: 1.55; }
     ul.edu li { margin-bottom: 6px; }
-    <body>
+  </style>
+</head>
+<body>
   <header id="topbar" class="topbar">
     <div class="brand">Super Trading V Lite</div>
     <span id="modeBadge" class="badge">MODE: SIMULASI</span>
@@ -102,7 +104,8 @@
         <strong>Status RPC:</strong> <span id="rpcStatus">Belum disimpan</span>
       </div>
     </section>
-        <section class="card">
+
+    <section class="card">
       <h2><span>2. Wallet Internal (Solana Base58 + Cek Saldo)</span></h2>
       <p class="hint">
         Buat seed phrase acak 12 kata atau tempel seed phrase 12/24 kata milikmu, lalu kunci dengan PIN lokal. Alamat Solana asli (Base58) akan dihitung otomatis.
@@ -157,7 +160,8 @@
       </ul>
     </section>
   </main>
-      <script>
+
+  <script>
     const WORD_BANK = [
       "orbit","river","amber","canyon","velvet","timber","harbor","quartz",
       "meadow","falcon","cobalt","lantern","summit","cedar","beacon","silver",
@@ -265,7 +269,8 @@
       if ((x & 1n) !== 0n) out[31] |= 128;
       return encodeBase58(out);
     }
-        function showStatus(msg, isErr = false) {
+
+    function showStatus(msg, isErr = false) {
       const box = $("statusBox");
       box.style.display = "block";
       box.style.borderColor = isErr ? "rgba(239,68,68,0.5)" : "rgba(56,189,248,0.35)";
