@@ -121,11 +121,10 @@
       font-weight: 700;
       color: #fff;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
     button:active {
-      transform: scale(0.985);
+      opacity: 0.85;
     }
 
     .btn-blue {
@@ -319,37 +318,35 @@
 </head>
 <body>
   <header>
-    <div class="brand-title">SOL SNIPER • DEXSCREENER</div>
+    <div class="brand-title">SOL SNIPER &bull; DEXSCREENER</div>
     <div class="badge-sim">SIMULASI</div>
   </header>
 
   <div class="container">
-    <!-- 1. DASBOR UTAMA -->
     <section id="dash-main" class="dashboard active">
       <div class="card">
         <div class="section-title">1. Scan &amp; Beli Token Solana</div>
         <label for="mint-input">Token Mint / Contract Address</label>
         <input id="mint-input" type="text" placeholder="Masukkan alamat kontrak token Solana..." />
 
-        <button id="btn-scan" class="btn-blue" type="button">Scan DexScreener</button>
+        <button id="btn-scan" class="btn-blue" type="button" onclick="handleScan()">Scan DexScreener</button>
         <div id="scan-result" class="scan-box">Belum ada data kontrak yang diambil.</div>
 
-        <button id="btn-buy" class="btn-green" type="button">Buy Token</button>
+        <button id="btn-buy" class="btn-green" type="button" onclick="handleBuy()">Buy Token</button>
       </div>
 
       <div class="lite-banner">Super Trading V Lite</div>
 
       <div class="grid-2x2">
-        <button id="go-sell-setting" class="nav-tile-red" type="button">Sell Settingan</button>
-        <button id="go-buy-setting" class="nav-tile-red" type="button">Buy Setting</button>
-        <button id="go-akun" class="nav-tile-red" type="button">Akun</button>
-        <button id="go-riwayat" class="nav-tile-red" type="button">Riwayat</button>
+        <button id="go-sell-setting" class="nav-tile-red" type="button" onclick="switchDashboard('dash-sell-setting')">Sell Settingan</button>
+        <button id="go-buy-setting" class="nav-tile-red" type="button" onclick="switchDashboard('dash-buy-setting')">Buy Setting</button>
+        <button id="go-akun" class="nav-tile-red" type="button" onclick="switchDashboard('dash-akun')">Akun</button>
+        <button id="go-riwayat" class="nav-tile-red" type="button" onclick="switchDashboard('dash-riwayat')">Riwayat</button>
       </div>
     </section>
 
-    <!-- 2. SUB-DASBOR BUY SETTING -->
     <section id="dash-buy-setting" class="dashboard">
-      <button class="btn-ghost btn-back" type="button">← Kembali ke Dasbor Utama</button>
+      <button class="btn-ghost btn-back" type="button" onclick="switchDashboard('dash-main')">&larr; Kembali ke Dasbor Utama</button>
       <div class="card">
         <div class="section-title">2. Setting Beli Token</div>
 
@@ -369,13 +366,12 @@
           <option value="3. High Volume">3. High Volume</option>
         </select>
 
-        <button id="save-buy-setting" class="btn-green" type="button">Simpan Setting Beli</button>
+        <button id="save-buy-setting" class="btn-green" type="button" onclick="saveBuySetting()">Simpan Setting Beli</button>
       </div>
     </section>
 
-    <!-- 3. SUB-DASBOR SELL SETTINGAN -->
     <section id="dash-sell-setting" class="dashboard">
-      <button class="btn-ghost btn-back" type="button">← Kembali ke Dasbor Utama</button>
+      <button class="btn-ghost btn-back" type="button" onclick="switchDashboard('dash-main')">&larr; Kembali ke Dasbor Utama</button>
       <div class="card">
         <div class="section-title">3. Setting Jual Otomatis (TP / SL)</div>
 
@@ -394,13 +390,11 @@
         <label for="sell-fee">Sell Priority Fee (SOL)</label>
         <input id="sell-fee" type="text" value="0.005" />
 
-        <button id="save-sell-setting" class="btn-green" type="button">Simpan Setting Jual</button>
+        <button id="save-sell-setting" class="btn-green" type="button" onclick="saveSellSetting()">Simpan Setting Jual</button>
       </div>
     </section>
-
-    <!-- 4. SUB-DASBOR AKUN & POSISI AKTIF -->
-    <section id="dash-akun" class="dashboard">
-      <button class="btn-ghost btn-back" type="button">← Kembali ke Dasbor Utama</button>
+        <section id="dash-akun" class="dashboard">
+      <button class="btn-ghost btn-back" type="button" onclick="switchDashboard('dash-main')">&larr; Kembali ke Dasbor Utama</button>
 
       <div class="card">
         <div class="section-title">4. Dasbor Akun &amp; Posisi Aktif</div>
@@ -419,15 +413,15 @@
         </div>
 
         <div style="margin-top: 14px;">
-          <button id="btn-refresh-price" class="btn-blue" type="button">Refresh Harga DexScreener</button>
-          <button id="btn-sell-all-trigger" class="btn-red" type="button">Sell Semua Token</button>
+          <button id="btn-refresh-price" class="btn-blue" type="button" onclick="handleRefreshPrices()">Refresh Harga DexScreener</button>
+          <button id="btn-sell-all-trigger" class="btn-red" type="button" onclick="toggleSellAllConfirm()">Sell Semua Token</button>
         </div>
 
         <div id="sell-all-confirm" class="confirm-box">
           <div class="confirm-title">Yakin ingin menjual SEMUA token aktif sekarang?</div>
           <div class="confirm-actions">
-            <button id="confirm-sell-all-yes" class="btn-green" style="margin:0;" type="button">Ya</button>
-            <button id="confirm-sell-all-no" class="btn-ghost" style="margin:0;" type="button">Tidak</button>
+            <button id="confirm-sell-all-yes" class="btn-green" style="margin:0;" type="button" onclick="handleSellAllYes()">Ya</button>
+            <button id="confirm-sell-all-no" class="btn-ghost" style="margin:0;" type="button" onclick="hideSellAllConfirm()">Tidak</button>
           </div>
         </div>
       </div>
@@ -438,9 +432,8 @@
       </div>
     </section>
 
-    <!-- 5. SUB-DASBOR RIWAYAT (TOKEN YANG SUDAH DIJUAL) -->
     <section id="dash-riwayat" class="dashboard">
-      <button class="btn-ghost btn-back" type="button">← Kembali ke Dasbor Utama</button>
+      <button class="btn-ghost btn-back" type="button" onclick="switchDashboard('dash-main')">&larr; Kembali ke Dasbor Utama</button>
 
       <div class="card">
         <div class="section-title">5. Riwayat Token Terjual</div>
@@ -452,9 +445,9 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEY = "super_trading_v_lite_state_v1";
+    var STORAGE_KEY = "super_trading_v_lite_state_v1";
 
-    const defaultState = {
+    var defaultState = {
       balanceSol: 5.0,
       buySetting: {
         amountSol: 0.01,
@@ -474,153 +467,233 @@
       historySold: []
     };
 
-    let state = loadState();
-    let expandedPositionId = null;
+    var expandedPositionId = null;
+    var toastTimer = null;
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
 
     function parseNum(val, fallback) {
-      if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
-      const cleaned = String(val || "").replace(",", ".").trim();
-      const parsed = parseFloat(cleaned);
-      return Number.isFinite(parsed) ? parsed : fallback;
+      if (typeof val === "number") {
+        return isFinite(val) ? val : fallback;
+      }
+      var cleaned = String(val || "").replace(",", ".").trim();
+      var parsed = parseFloat(cleaned);
+      return isFinite(parsed) ? parsed : fallback;
     }
 
     function loadState() {
+      var base = cloneDefault();
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          buySetting: { ...defaultState.buySetting, ...(parsed.buySetting || {}) },
-          sellSetting: { ...defaultState.sellSetting, ...(parsed.sellSetting || {}) },
-          activePositions: Array.isArray(parsed.activePositions) ? parsed.activePositions : [],
-          historySold: Array.isArray(parsed.historySold) ? parsed.historySold : []
-        };
-      } catch (_) {
-        return structuredClone(defaultState);
+        if (!window.localStorage) return base;
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return base;
+
+        if (typeof parsed.balanceSol === "number" && isFinite(parsed.balanceSol)) {
+          base.balanceSol = parsed.balanceSol;
+        }
+        if (parsed.buySetting && typeof parsed.buySetting === "object") {
+          base.buySetting.amountSol = parseNum(parsed.buySetting.amountSol, base.buySetting.amountSol);
+          base.buySetting.slippage = parseNum(parsed.buySetting.slippage, base.buySetting.slippage);
+          base.buySetting.priorityFee = parseNum(parsed.buySetting.priorityFee, base.buySetting.priorityFee);
+          if (parsed.buySetting.scanner) base.buySetting.scanner = String(parsed.buySetting.scanner);
+        }
+        if (parsed.sellSetting && typeof parsed.sellSetting === "object") {
+          base.sellSetting.sellPct = parseNum(parsed.sellSetting.sellPct, base.sellSetting.sellPct);
+          base.sellSetting.tpPct = parseNum(parsed.sellSetting.tpPct, base.sellSetting.tpPct);
+          base.sellSetting.slPct = parseNum(parsed.sellSetting.slPct, base.sellSetting.slPct);
+          base.sellSetting.slippage = parseNum(parsed.sellSetting.slippage, base.sellSetting.slippage);
+          base.sellSetting.priorityFee = parseNum(parsed.sellSetting.priorityFee, base.sellSetting.priorityFee);
+        }
+        if (parsed.scannedToken && typeof parsed.scannedToken === "object") {
+          base.scannedToken = parsed.scannedToken;
+        }
+        if (parsed.activePositions && parsed.activePositions.length) {
+          base.activePositions = parsed.activePositions;
+        }
+        if (parsed.historySold && parsed.historySold.length) {
+          base.historySold = parsed.historySold;
+        }
+        return base;
+      } catch (e) {
+        return base;
       }
     }
 
+    var state = loadState();
+
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {}
     }
 
     function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+      var el = document.getElementById("toast");
+      if (!el) return;
+      el.innerHTML = msg;
+      el.className = "toast show";
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.className = "toast";
+      }, 2600);
+    }
+
+    function hideSellAllConfirm() {
+      var box = document.getElementById("sell-all-confirm");
+      if (box) box.className = "confirm-box";
     }
 
     function switchDashboard(id) {
-      document.querySelectorAll(".dashboard").forEach((sec) => sec.classList.remove("active"));
-      const target = document.getElementById(id);
-      if (target) target.classList.add("active");
-      document.getElementById("sell-all-confirm").classList.remove("show");
+      var sections = document.querySelectorAll(".dashboard");
+      for (var i = 0; i < sections.length; i++) {
+        sections[i].className = "dashboard";
+      }
+      var target = document.getElementById(id);
+      if (target) {
+        target.className = "dashboard active";
+      }
+      hideSellAllConfirm();
       expandedPositionId = null;
       renderAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      try {
+        window.scrollTo(0, 0);
+      } catch (e) {}
     }
 
     function formatPrice(price) {
-      const n = Number(price);
-      if (!Number.isFinite(n) || n <= 0) return "$0.00";
+      var n = Number(price);
+      if (!isFinite(n) || n <= 0) return "$0.00";
       if (n < 0.0001) return "$" + n.toExponential(4);
       if (n < 1) return "$" + n.toFixed(6);
       return "$" + n.toFixed(4);
     }
 
     function formatTimeNow() {
-      const now = new Date();
-      return now.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      });
+      var now = new Date();
+      var h = String(now.getHours());
+      var m = String(now.getMinutes());
+      var s = String(now.getSeconds());
+      if (h.length < 2) h = "0" + h;
+      if (m.length < 2) m = "0" + m;
+      if (s.length < 2) s = "0" + s;
+      return h + ":" + m + ":" + s;
     }
 
-    async function fetchTokenFromDexScreener(mint) {
-      const url = `https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(mint)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Gagal menghubungi DexScreener");
-      const data = await res.json();
-      const pairs = Array.isArray(data.pairs) ? data.pairs : [];
-      const solPairs = pairs.filter((p) => p.chainId === "solana" && parseNum(p.priceUsd, 0) > 0);
-      const chosen = (solPairs.length > 0 ? solPairs : pairs).sort(
-        (a, b) => parseNum(b.liquidity?.usd, 0) - parseNum(a.liquidity?.usd, 0)
-      )[0];
+    function requestDexScreener(mint, callback) {
+      var url = "https://api.dexscreener.com/latest/dex/tokens/" + encodeURIComponent(mint);
 
-      if (!chosen) throw new Error("Token Solana tidak ditemukan di DexScreener");
+      function parseResponse(data) {
+        var pairs = (data && data.pairs && data.pairs.length) ? data.pairs : [];
+        var solPairs = [];
+        for (var i = 0; i < pairs.length; i++) {
+          var p = pairs[i];
+          if (p && p.chainId === "solana" && parseNum(p.priceUsd, 0) > 0) {
+            solPairs.push(p);
+          }
+        }
+        var pool = solPairs.length > 0 ? solPairs : pairs;
+        pool.sort(function (a, b) {
+          var liqA = (a && a.liquidity) ? parseNum(a.liquidity.usd, 0) : 0;
+          var liqB = (b && b.liquidity) ? parseNum(b.liquidity.usd, 0) : 0;
+          return liqB - liqA;
+        });
 
-      return {
-        mint,
-        symbol: chosen.baseToken?.symbol || "TOKEN",
-        name: chosen.baseToken?.name || "Unknown Token",
-        priceUsd: parseNum(chosen.priceUsd, 0),
-        liquidityUsd: parseNum(chosen.liquidity?.usd, 0)
-      };
+        var chosen = pool.length > 0 ? pool[0] : null;
+        if (!chosen) {
+          callback("Token Solana tidak ditemukan di DexScreener", null);
+          return;
+        }
+
+        var base = chosen.baseToken || {};
+        var liqUsd = (chosen.liquidity) ? parseNum(chosen.liquidity.usd, 0) : 0;
+        callback(null, {
+          mint: mint,
+          symbol: base.symbol || "TOKEN",
+          name: base.name || "Unknown Token",
+          priceUsd: parseNum(chosen.priceUsd, 0),
+          liquidityUsd: liqUsd
+        });
+      }
+
+      if (window.fetch) {
+        fetch(url)
+          .then(function (res) {
+            if (!res.ok) throw new Error("Gagal menghubungi DexScreener");
+            return res.json();
+          })
+          .then(function (data) {
+            parseResponse(data);
+          })
+          .catch(function (err) {
+            callback((err && err.message) ? err.message : "Gagal ambil data DexScreener", null);
+          });
+        return;
+      }
+
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                parseResponse(JSON.parse(xhr.responseText));
+              } catch (e) {
+                callback("Respon DexScreener tidak valid", null);
+              }
+            } else {
+              callback("Gagal menghubungi DexScreener", null);
+            }
+          }
+        };
+        xhr.send();
+      } catch (e) {
+        callback("Koneksi jaringan tidak tersedia", null);
+      }
     }
+        function handleScan() {
+      var inputEl = document.getElementById("mint-input");
+      var scanBox = document.getElementById("scan-result");
+      var mint = inputEl ? String(inputEl.value || "").trim() : "";
 
-    function closePositionToHistory(posId, exitPrice, reason) {
-      const idx = state.activePositions.findIndex((p) => p.id === posId);
-      if (idx === -1) return;
-
-      const pos = state.activePositions[idx];
-      const pnlPct = pos.entryPrice > 0 ? ((exitPrice - pos.entryPrice) / pos.entryPrice) * 100 : 0;
-      const soldRatio = Math.min(Math.max(pos.sellPct / 100, 0), 1);
-      const returnSol = pos.modalSol * soldRatio * (1 + pnlPct / 100);
-      const profitSol = returnSol - pos.modalSol * soldRatio;
-
-      state.balanceSol = Math.max(0, state.balanceSol + returnSol);
-
-      state.historySold.unshift({
-        id: pos.id + "-" + Date.now(),
-        symbol: pos.symbol,
-        name: pos.name,
-        mint: pos.mint,
-        reason,
-        entryPrice: pos.entryPrice,
-        exitPrice,
-        pnlPct,
-        profitSol,
-        soldAt: formatTimeNow()
-      });
-
-      state.activePositions.splice(idx, 1);
-    }
-
-    async function handleScan() {
-      const mint = document.getElementById("mint-input").value.trim();
-      const scanBox = document.getElementById("scan-result");
       if (!mint) {
         showToast("Masukkan alamat kontrak token terlebih dahulu.");
         return;
       }
 
-      scanBox.innerHTML = "Mengambil data token dari DexScreener...";
-      try {
-        const info = await fetchTokenFromDexScreener(mint);
+      if (scanBox) {
+        scanBox.innerHTML = "Mengambil data token dari DexScreener...";
+      }
+
+      requestDexScreener(mint, function (err, info) {
+        if (err || !info) {
+          state.scannedToken = null;
+          if (scanBox) {
+            scanBox.innerHTML = '<span class="pos-negative">' + (err || "Gagal scan token") + "</span>";
+          }
+          showToast(err || "Gagal scan token");
+          return;
+        }
         state.scannedToken = info;
         saveState();
         renderScanBox();
-        showToast(`Data ${info.symbol} berhasil diambil.`);
-      } catch (err) {
-        state.scannedToken = null;
-        scanBox.innerHTML = `<span class="pos-negative">${err.message}</span>`;
-        showToast(err.message);
-      }
+        showToast("Data " + info.symbol + " berhasil diambil.");
+      });
     }
 
     function handleBuy() {
-      if (!state.scannedToken || state.scannedToken.priceUsd <= 0) {
+      if (!state.scannedToken || parseNum(state.scannedToken.priceUsd, 0) <= 0) {
         showToast("Scan kontrak di DexScreener dulu sebelum Buy.");
         return;
       }
 
-      const amountSol = parseNum(state.buySetting.amountSol, 0);
+      var amountSol = parseNum(state.buySetting.amountSol, 0);
       if (amountSol <= 0) {
         showToast("Jumlah SOL di Buy Setting harus lebih dari 0.");
         return;
@@ -630,11 +703,11 @@
         return;
       }
 
-      state.balanceSol -= amountSol;
+      state.balanceSol = state.balanceSol - amountSol;
+      var token = state.scannedToken;
 
-      const token = state.scannedToken;
       state.activePositions.unshift({
-        id: "pos-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        id: "pos-" + (new Date().getTime()) + "-" + Math.floor(Math.random() * 10000),
         mint: token.mint,
         symbol: token.symbol,
         name: token.name,
@@ -648,62 +721,293 @@
 
       saveState();
       renderAll();
-      showToast(`Buy simulasi ${token.symbol} (${amountSol.toFixed(4)} SOL) tercatat.`);
+      showToast("Buy simulasi " + token.symbol + " (" + amountSol.toFixed(4) + " SOL) tercatat.");
     }
 
-    async function handleRefreshPrices() {
-      if (state.activePositions.length === 0) {
+    function closePositionToHistory(posId, exitPrice, reason) {
+      var idx = -1;
+      for (var i = 0; i < state.activePositions.length; i++) {
+        if (state.activePositions[i].id === posId) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx === -1) return;
+
+      var pos = state.activePositions[idx];
+      var pnlPct = pos.entryPrice > 0 ? ((exitPrice - pos.entryPrice) / pos.entryPrice) * 100 : 0;
+      var soldRatio = Math.min(Math.max(parseNum(pos.sellPct, 100) / 100, 0), 1);
+      var returnSol = pos.modalSol * soldRatio * (1 + pnlPct / 100);
+      var profitSol = returnSol - (pos.modalSol * soldRatio);
+
+      state.balanceSol = Math.max(0, state.balanceSol + returnSol);
+
+      state.historySold.unshift({
+        id: pos.id + "-" + (new Date().getTime()),
+        symbol: pos.symbol,
+        name: pos.name,
+        mint: pos.mint,
+        reason: reason,
+        entryPrice: pos.entryPrice,
+        exitPrice: exitPrice,
+        pnlPct: pnlPct,
+        profitSol: profitSol,
+        soldAt: formatTimeNow()
+      });
+
+      state.activePositions.splice(idx, 1);
+    }
+
+    function handleRefreshPrices() {
+      if (!state.activePositions.length) {
         showToast("Tidak ada posisi aktif untuk di-refresh.");
         return;
       }
 
-      showToast("Memperbarui harga & cek TP/SL...");
-      let autoClosedCount = 0;
+      showToast("Memperbarui harga &amp; cek TP/SL...");
+      var snapshot = state.activePositions.slice(0);
+      var doneCount = 0;
+      var autoClosedCount = 0;
 
-      for (const pos of [...state.activePositions]) {
-        try {
-          const latest = await fetchTokenFromDexScreener(pos.mint);
-          const target = state.activePositions.find((p) => p.id === pos.id);
-          if (!target) continue;
+      for (var i = 0; i < snapshot.length; i++) {
+        (function (posItem) {
+          requestDexScreener(posItem.mint, function (err, latest) {
+            doneCount++;
+            if (!err && latest) {
+              for (var j = 0; j < state.activePositions.length; j++) {
+                var target = state.activePositions[j];
+                if (target.id === posItem.id) {
+                  target.currentPrice = latest.priceUsd;
+                  var pnlPct = target.entryPrice > 0
+                    ? ((target.currentPrice - target.entryPrice) / target.entryPrice) * 100
+                    : 0;
+                  if (pnlPct >= target.tpPct) {
+                    closePositionToHistory(target.id, target.currentPrice, "TP");
+                    autoClosedCount++;
+                  } else if (pnlPct <= -Math.abs(target.slPct)) {
+                    closePositionToHistory(target.id, target.currentPrice, "SL");
+                    autoClosedCount++;
+                  }
+                  break;
+                }
+              }
+            }
 
-          target.currentPrice = latest.priceUsd;
-          const pnlPct = target.entryPrice > 0
-            ? ((target.currentPrice - target.entryPrice) / target.entryPrice) * 100
-            : 0;
-
-          if (pnlPct >= target.tpPct) {
-            closePositionToHistory(target.id, target.currentPrice, "TP");
-            autoClosedCount++;
-          } else if (pnlPct <= -Math.abs(target.slPct)) {
-            closePositionToHistory(target.id, target.currentPrice, "SL");
-            autoClosedCount++;
-          }
-        } catch (_) {
-          // Lewati token yang gagal di-fetch pada putaran ini
-        }
-      }
-
-      saveState();
-      renderAll();
-      if (autoClosedCount > 0) {
-        showToast(`${autoClosedCount} posisi otomatis terjual (TP/SL) & masuk Riwayat.`);
-      } else {
-        showToast("Harga diperbarui. Belum ada yang kena TP/SL.");
+            if (doneCount === snapshot.length) {
+              saveState();
+              renderAll();
+              if (autoClosedCount > 0) {
+                showToast(autoClosedCount + " posisi otomatis terjual (TP/SL) &amp; masuk Riwayat.");
+              } else {
+                showToast("Harga diperbarui. Belum ada yang kena TP/SL.");
+              }
+            }
+          });
+        })(snapshot[i]);
       }
     }
 
+    function toggleSellAllConfirm() {
+      if (!state.activePositions.length) {
+        showToast("Belum ada token aktif untuk dijual.");
+        return;
+      }
+      var box = document.getElementById("sell-all-confirm");
+      if (!box) return;
+      box.className = (box.className.indexOf("show") !== -1) ? "confirm-box" : "confirm-box show";
+    }
+
     function handleSellAllYes() {
-      if (state.activePositions.length === 0) {
-        document.getElementById("sell-all-confirm").classList.remove("show");
+      if (!state.activePositions.length) {
+        hideSellAllConfirm();
         showToast("Tidak ada token aktif untuk dijual.");
         return;
       }
-      document.getElementById("sell-all-confirm").classList.toggle("show");
-    });
-    document.getElementById("confirm-sell-all-yes").addEventListener("click", handleSellAllYes);
-    document.getElementById("confirm-sell-all-no").addEventListener("click", () => {
-      document.getElementById("sell-all-confirm").classList.remove("show");
-    });
+      var total = state.activePositions.length;
+      var copyList = state.activePositions.slice(0);
+      for (var i = 0; i < copyList.length; i++) {
+        var p = copyList[i];
+        closePositionToHistory(p.id, p.currentPrice || p.entryPrice, "Sell Semua");
+      }
+      hideSellAllConfirm();
+      saveState();
+      renderAll();
+      showToast(total + " token aktif berhasil dijual &amp; masuk Riwayat.");
+    }
+
+    function toggleExpandPosition(posId) {
+      expandedPositionId = (expandedPositionId === posId) ? null : posId;
+      renderAkunAndPositions();
+    }
+
+    function handleSellSingleNow(posId) {
+      var found = null;
+      for (var i = 0; i < state.activePositions.length; i++) {
+        if (state.activePositions[i].id === posId) {
+          found = state.activePositions[i];
+          break;
+        }
+      }
+      if (!found) return;
+      closePositionToHistory(found.id, found.currentPrice || found.entryPrice, "Sell Manual");
+      expandedPositionId = null;
+      saveState();
+      renderAll();
+      showToast(found.symbol + " dijual manual &amp; masuk Riwayat.");
+    }
+
+    function saveBuySetting() {
+      state.buySetting.amountSol = Math.max(0.0001, parseNum(document.getElementById("buy-sol").value, 0.01));
+      state.buySetting.slippage = Math.max(0.1, parseNum(document.getElementById("buy-slippage").value, 20));
+      state.buySetting.priorityFee = Math.max(0, parseNum(document.getElementById("buy-fee").value, 0.005));
+      state.buySetting.scanner = document.getElementById("buy-scanner").value;
+      saveState();
+      showToast("Setting Beli disimpan.");
+    }
+
+    function saveSellSetting() {
+      state.sellSetting.sellPct = Math.min(100, Math.max(1, parseNum(document.getElementById("sell-pct").value, 100)));
+      state.sellSetting.tpPct = Math.max(0.1, parseNum(document.getElementById("sell-tp").value, 20));
+      state.sellSetting.slPct = Math.max(0.1, parseNum(document.getElementById("sell-sl").value, 15));
+      state.sellSetting.slippage = Math.max(0.1, parseNum(document.getElementById("sell-slippage").value, 30));
+      state.sellSetting.priorityFee = Math.max(0, parseNum(document.getElementById("sell-fee").value, 0.005));
+      saveState();
+      showToast("Setting Jual (TP/SL) disimpan.");
+    }
+
+    function renderScanBox() {
+      var box = document.getElementById("scan-result");
+      if (!box) return;
+      if (!state.scannedToken) {
+        box.innerHTML = "Belum ada data kontrak yang diambil.";
+        return;
+      }
+      var t = state.scannedToken;
+      box.innerHTML =
+        "<div><strong>" + t.symbol + "</strong> (" + t.name + ")</div>" +
+        "<div>Harga Saat Ini: <strong>" + formatPrice(t.priceUsd) + "</strong></div>" +
+        "<div>Likuiditas: <strong>$" + Number(t.liquidityUsd || 0).toFixed(0) + "</strong></div>";
+    }
+
+    function renderSettingsInputs() {
+      if (document.getElementById("buy-sol")) document.getElementById("buy-sol").value = state.buySetting.amountSol;
+      if (document.getElementById("buy-slippage")) document.getElementById("buy-slippage").value = state.buySetting.slippage;
+      if (document.getElementById("buy-fee")) document.getElementById("buy-fee").value = state.buySetting.priorityFee;
+      if (document.getElementById("buy-scanner")) document.getElementById("buy-scanner").value = state.buySetting.scanner;
+
+      if (document.getElementById("sell-pct")) document.getElementById("sell-pct").value = state.sellSetting.sellPct;
+      if (document.getElementById("sell-tp")) document.getElementById("sell-tp").value = state.sellSetting.tpPct;
+      if (document.getElementById("sell-sl")) document.getElementById("sell-sl").value = state.sellSetting.slPct;
+      if (document.getElementById("sell-slippage")) document.getElementById("sell-slippage").value = state.sellSetting.slippage;
+      if (document.getElementById("sell-fee")) document.getElementById("sell-fee").value = state.sellSetting.priorityFee;
+    }
+
+    function renderAkunAndPositions() {
+      var solEl = document.getElementById("akun-sol");
+      var cntEl = document.getElementById("akun-active-count");
+      var floatingEl = document.getElementById("akun-floating");
+      var listEl = document.getElementById("active-tokens-list");
+
+      if (solEl) solEl.innerHTML = state.balanceSol.toFixed(4) + " SOL";
+      if (cntEl) cntEl.innerHTML = String(state.activePositions.length);
+
+      var totalModal = 0;
+      var totalFloatingSol = 0;
+      for (var i = 0; i < state.activePositions.length; i++) {
+        var pos = state.activePositions[i];
+        var entry = pos.entryPrice > 0 ? pos.entryPrice : 1;
+        var curr = pos.currentPrice > 0 ? pos.currentPrice : entry;
+        var pnlPct = ((curr - entry) / entry) * 100;
+        var floatingSol = pos.modalSol * (pnlPct / 100);
+        totalModal += pos.modalSol;
+        totalFloatingSol += floatingSol;
+      }
+
+      var totalFloatingPct = totalModal > 0 ? (totalFloatingSol / totalModal) * 100 : 0;
+      if (floatingEl) {
+        var sign = totalFloatingSol >= 0 ? "+" : "";
+        floatingEl.innerHTML = sign + totalFloatingSol.toFixed(4) + " SOL (" + sign + totalFloatingPct.toFixed(2) + "%)";
+        floatingEl.className = "stat-val " + (totalFloatingSol >= 0 ? "pos-positive" : "pos-negative");
+      }
+
+      if (!listEl) return;
+      if (!state.activePositions.length) {
+        listEl.innerHTML = "Belum ada token aktif. Scan &amp; Buy lewat dasbor utama.";
+        return;
+      }
+
+      var html = "";
+      for (var j = 0; j < state.activePositions.length; j++) {
+        var item = state.activePositions[j];
+        var pEntry = item.entryPrice > 0 ? item.entryPrice : 1;
+        var pCurr = item.currentPrice > 0 ? item.currentPrice : pEntry;
+        var pPnlPct = ((pCurr - pEntry) / pEntry) * 100;
+        var pFloatSol = item.modalSol * (pPnlPct / 100);
+        var cls = pPnlPct >= 0 ? "pos-positive" : "pos-negative";
+        var pSign = pPnlPct >= 0 ? "+" : "";
+        var sSign = pFloatSol >= 0 ? "+" : "";
+        var isOpen = (expandedPositionId === item.id);
+        var shortMint = item.mint.length > 10
+          ? (item.mint.slice(0, 6) + "..." + item.mint.slice(item.mint.length - 4))
+          : item.mint;
+
+        html +=
+          '<div class="token-item" onclick="toggleExpandPosition(\'' + item.id + '\')">' +
+            '<div class="token-top">' +
+              '<span class="token-name">' + item.symbol + "</span>" +
+              '<span class="stat-val ' + cls + '">' + pSign + pPnlPct.toFixed(2) + "% (" + sSign + pFloatSol.toFixed(4) + " SOL)</span>" +
+            "</div>" +
+            '<div class="token-meta">' +
+              "Modal: " + item.modalSol.toFixed(4) + " SOL | TP: +" + item.tpPct + "% | SL: -" + Math.abs(item.slPct) + "%<br/>" +
+              "Harga: " + formatPrice(pEntry) + " &rarr; " + formatPrice(pCurr) + " | Mint: " + shortMint +
+            "</div>" +
+            '<div class="sell-now-panel ' + (isOpen ? "show" : "") + '" onclick="event.stopPropagation()">' +
+              '<div class="confirm-title">Jual manual token ' + item.symbol + " sekarang?</div>" +
+              '<div class="confirm-actions">' +
+                '<button class="btn-green" style="margin:0;" type="button" onclick="handleSellSingleNow(\'' + item.id + '\')">Sell Now?</button>' +
+                '<button class="btn-ghost" style="margin:0;" type="button" onclick="toggleExpandPosition(\'' + item.id + '\')">Not</button>' +
+              "</div>" +
+            "</div>" +
+          "</div>";
+      }
+      listEl.innerHTML = html;
+    }
+
+    function renderHistory() {
+      var histEl = document.getElementById("history-list");
+      if (!histEl) return;
+      if (!state.historySold.length) {
+        histEl.innerHTML = "Belum ada token yang terjual.";
+        return;
+      }
+
+      var html = "";
+      for (var i = 0; i < state.historySold.length; i++) {
+        var h = state.historySold[i];
+        var isWin = h.pnlPct >= 0;
+        var cls = isWin ? "pos-positive" : "pos-negative";
+        var sign = isWin ? "+" : "";
+        html +=
+          '<div class="token-item" style="cursor:default;">' +
+            '<div class="token-top">' +
+              '<span class="token-name">' + h.symbol + ' <span style="font-size:11px;font-weight:700;color:#93c5fd;">[' + h.reason + "]</span></span>" +
+              '<span class="stat-val ' + cls + '">' + sign + h.pnlPct.toFixed(2) + "%</span>" +
+            "</div>" +
+            '<div class="token-meta">' +
+              "Harga Jual: <strong>" + formatPrice(h.exitPrice) + "</strong> (Beli: " + formatPrice(h.entryPrice) + ")<br/>" +
+              "Jam Terjual: <strong>" + h.soldAt + "</strong> | Hasil: <span class=\"" + cls + '">' + sign + h.profitSol.toFixed(4) + " SOL</span>" +
+            "</div>" +
+          "</div>";
+      }
+      histEl.innerHTML = html;
+    }
+
+    function renderAll() {
+      renderScanBox();
+      renderSettingsInputs();
+      renderAkunAndPositions();
+      renderHistory();
+    }
 
     renderAll();
   </script>
