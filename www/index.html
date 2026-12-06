@@ -6,115 +6,61 @@
   <title>Super Trading V Lite — Solana</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-2: #1a2333;
-      --text: #eef2f7;
-      --muted: #94a3b8;
-      --border: #263248;
-      --accent: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --info: #38bdf8;
+      --bg: #0b0f17; --card: #131a26; --card-2: #1a2333; --text: #eef2f7;
+      --muted: #94a3b8; --border: #263248; --accent: #22c55e; --warn: #f59e0b;
+      --danger: #ef4444; --info: #38bdf8;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 48px;
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding-bottom: 48px;
     }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      border-bottom: 2px solid var(--warn);
-      background: #141923;
+      position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between;
+      align-items: center; padding: 14px 16px; border-bottom: 2px solid var(--warn); background: #141923;
     }
-    .topbar.mainnet-mode {
-      border-bottom-color: var(--accent);
-    }
+    .topbar.mainnet-mode { border-bottom-color: var(--accent); }
     .brand { font-weight: 700; font-size: 16px; }
     .badge {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(245, 158, 11, 0.18);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45);
     }
     .badge.mainnet {
-      background: rgba(34, 197, 94, 0.18);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: rgba(34, 197, 94, 0.45);
     }
     .container { max-width: 680px; margin: 0 auto; padding: 14px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
     }
     .card h2 {
-      margin: 0 0 8px;
-      font-size: 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; align-items: center;
     }
     .hint { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 6px 0 10px; }
     label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-    input, textarea, select {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13.5px;
+    input, textarea {
+      width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 13.5px;
     }
     textarea { min-height: 76px; resize: vertical; font-family: monospace; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     button {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 13px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
+      border: 0; border-radius: 10px; padding: 10px 13px; font-size: 13px; font-weight: 600;
+      cursor: pointer; background: var(--card-2); color: var(--text); border: 1px solid var(--border);
     }
     button.primary { background: #16a34a; border-color: #22c55e; color: #fff; }
     button.warn { background: #b45309; border-color: #f59e0b; color: #fff; }
     button.danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+    button.info { background: #0369a1; border-color: #38bdf8; color: #fff; }
     .kv {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 10px;
-      font-size: 12.5px;
-      word-break: break-all;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-top: 10px; font-size: 12.5px; word-break: break-all; line-height: 1.55;
     }
     .kv strong { color: var(--info); }
     .status-msg {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      display: none;
+      margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd; display: none;
     }
     ul.edu { margin: 8px 0 0; padding-left: 18px; color: var(--text); font-size: 13px; line-height: 1.55; }
     ul.edu li { margin-bottom: 6px; }
@@ -127,7 +73,6 @@
   </header>
 
   <main class="container">
-    <!-- Mode & Keamanan -->
     <section class="card">
       <h2>
         <span>Mode Operasi & Pengaman</span>
@@ -143,7 +88,6 @@
       <div id="statusBox" class="status-msg"></div>
     </section>
 
-    <!-- RPC Alchemy -->
     <section class="card">
       <h2><span>1. Konfigurasi RPC Solana Mainnet</span></h2>
       <p class="hint">
@@ -161,11 +105,10 @@
       </div>
     </section>
 
-    <!-- Wallet Internal -->
     <section class="card">
-      <h2><span>2. Wallet Internal (Struktur Awal)</span></h2>
+      <h2><span>2. Wallet Internal (Solana Base58 + Cek Saldo)</span></h2>
       <p class="hint">
-        Buat seed phrase 12 kata atau import phrase yang sudah ada, lalu kunci dengan PIN lokal (minimal 4–6 digit). Belum butuh saldo SOL untuk menguji kerangka ini.
+        Buat seed phrase acak 12 kata atau tempel seed phrase 12/24 kata milikmu, lalu kunci dengan PIN lokal. Alamat Solana asli (Base58) akan dihitung otomatis.
       </p>
 
       <label for="pinInput">PIN Keamanan Lokal</label>
@@ -175,18 +118,18 @@
       <textarea id="phraseInput" placeholder="Klik Generate 12 Kata atau tempel seed phrase untuk di-import..."></textarea>
 
       <div class="row">
-        <button id="btnGenPhrase" type="button">Generate 12 Kata (Draft)</button>
+        <button id="btnGenPhrase" type="button">Generate 12 Kata Acak</button>
         <button id="btnSaveWallet" type="button" class="primary">Simpan & Kunci dengan PIN</button>
         <button id="btnUnlockWallet" type="button">Buka / Export Phrase (Pakai PIN)</button>
+        <button id="btnCheckBalance" type="button" class="info">Cek Saldo SOL Asli (RPC)</button>
       </div>
 
       <div class="kv">
-        <strong>Wallet Address (Placeholder):</strong> <span id="walletAddr">Belum dibuat</span><br />
-        <strong>Saldo SOL:</strong> <span id="solBalance">0.0000 SOL (Mode Kerangka / Belum Cek On-Chain)</span>
+        <strong>Wallet Address (Solana Base58):</strong> <span id="walletAddr">Belum dibuat</span><br />
+        <strong>Saldo SOL:</strong> <span id="solBalance">Belum dicek</span>
       </div>
     </section>
 
-    <!-- Edukasi Pump.fun -> PumpSwap -->
     <section class="card">
       <h2><span>3. Edukasi: Beli di Pump.fun, Jual Setelah ke PumpSwap</span></h2>
       <p class="hint">
@@ -199,179 +142,221 @@
       </ul>
     </section>
   </main>
-
-  <script>
-    const WORDLIST_SAMPLE = [
+    <script>
+    const WORD_BANK = [
       "orbit","river","amber","canyon","velvet","timber","harbor","quartz",
-      "meadow","falcon","cobalt","lantern","summit","cedar","beacon","silver"
+      "meadow","falcon","cobalt","lantern","summit","cedar","beacon","silver",
+      "breeze","frost","maple","stone","cloud","spark","ridge","pine"
     ];
-
-    const KEYS = {
-      mode: "stvl_mode_v1",
-      rpc: "stvl_rpc_url_v1",
-      walletPack: "stvl_wallet_pack_v1"
-    };
-
+    const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    const KEYS = { mode: "stvl_mode_v1", rpc: "stvl_rpc_url_v1", walletPack: "stvl_wallet_pack_v2" };
     const $ = (id) => document.getElementById(id);
 
-    function showStatus(msg, isError = false) {
+    function encodeBase58(bytes) {
+      if (!bytes || !bytes.length) return "";
+      let digits = [0];
+      for (let i = 0; i < bytes.length; i++) {
+        let carry = bytes[i];
+        for (let j = 0; j < digits.length; j++) {
+          carry += digits[j] << 8;
+          digits[j] = carry % 58;
+          carry = (carry / 58) | 0;
+        }
+        while (carry > 0) { digits.push(carry % 58); carry = (carry / 58) | 0; }
+      }
+      let out = "";
+      for (let k = 0; k < bytes.length && bytes[k] === 0; k++) out += B58[0];
+      for (let q = digits.length - 1; q >= 0; q--) out += B58[digits[q]];
+      return out;
+    }
+
+    async function pbkdf2Sha512(pw, salt, iter) {
+      const enc = new TextEncoder();
+      const mat = await crypto.subtle.importKey("raw", enc.encode(pw), { name: "PBKDF2" }, false, ["deriveBits"]);
+      return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: iter, hash: "SHA-512" }, mat, 512));
+    }
+
+    async function hmacSha512(k, d) {
+      const ck = await crypto.subtle.importKey("raw", k, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+      return new Uint8Array(await crypto.subtle.sign("HMAC", ck, d));
+    }
+
+    const P = (1n << 255n) - 19n;
+    const D = (-121665n * modInv(121666n, P)) % P;
+    const D2 = (2n * D) % P;
+    const L = (1n << 252n) + 27742317777372353535851937790883648493n;
+    const mod = (a, m = P) => ((a % m) + m) % m;
+    function modInv(a, m = P) {
+      let t = 0n, nt = 1n, r = mod(a, m), nr = m;
+      while (nr !== 0n) { const q = r / nr; [t, nt] = [nt, t - q * nt]; [r, nr] = [nr, r - q * nr]; }
+      return mod(t, m);
+    }
+    function powM(b, e, m) {
+      let r = 1n, x = mod(b, m), n = e;
+      while (n > 0n) { if (n & 1n) r = mod(r * x, m); x = mod(x * x, m); n >>= 1n; }
+      return r;
+    }
+    const GY = mod(4n * modInv(5n, P));
+    const GX = (() => {
+      const y2 = mod(GY * GY);
+      let x = powM(mod(mod(y2 - 1n) * modInv(mod(D * y2 + 1n), P)), (P + 3n) / 8n, P);
+      return (x & 1n) !== 0n ? P - x : x;
+    })();
+    const BASE_PT = [GX, GY, 1n, mod(GX * GY)];
+    const ZERO_PT = [0n, 1n, 1n, 0n];
+
+    function edAdd(p1, p2) {
+      const [X1, Y1, Z1, T1] = p1, [X2, Y2, Z2, T2] = p2;
+      const A = mod((Y1 - X1) * (Y2 - X2)), B = mod((Y1 + X1) * (Y2 + X2));
+      const C = mod(T1 * D2 * T2), D_ = mod(2n * Z1 * Z2);
+      const E = mod(B - A), F = mod(D_ - C), G = mod(D_ + C), H = mod(B + A);
+      return [mod(E * F), mod(G * H), mod(F * G), mod(E * H)];
+    }
+
+    function edMul(pt, sc) {
+      let r = ZERO_PT, cur = pt, s = sc;
+      while (s > 0n) { if (s & 1n) r = edAdd(r, cur); cur = edAdd(cur, cur); s >>= 1n; }
+      return r;
+    }
+
+    async function deriveSolanaPublicKeyBase58(mnemonic) {
+      const norm = mnemonic.trim().toLowerCase().replace(/\s+/g, " ");
+      const seed = await pbkdf2Sha512(norm, "mnemonic", 2048);
+      const enc = new TextEncoder();
+      let dg = await hmacSha512(enc.encode("ed25519 seed"), seed);
+      let key = dg.slice(0, 32), cc = dg.slice(32, 64);
+      for (const idx of [(0x80000000 + 44) >>> 0, (0x80000000 + 501) >>> 0, 0x80000000 >>> 0, 0x80000000 >>> 0]) {
+        const buf = new Uint8Array(37);
+        buf[0] = 0; buf.set(key, 1);
+        buf[33] = (idx >>> 24) & 255; buf[34] = (idx >>> 16) & 255; buf[35] = (idx >>> 8) & 255; buf[36] = idx & 255;
+        dg = await hmacSha512(cc, buf);
+        key = dg.slice(0, 32); cc = dg.slice(32, 64);
+      }
+      const h = new Uint8Array(await crypto.subtle.digest("SHA-512", key));
+      const sc = h.slice(0, 32); sc[0] &= 248; sc[31] &= 127; sc[31] |= 64;
+      let sVal = 0n;
+      for (let i = 31; i >= 0; i--) sVal = (sVal << 8n) | BigInt(sc[i]);
+      const [X, Y, Z] = edMul(BASE_PT, sVal % L);
+      const invZ = modInv(Z, P), x = mod(X * invZ), y = mod(Y * invZ);
+      let tmp = mod(y, P);
+      const out = new Uint8Array(32);
+      for (let i = 0; i < 32; i++) { out[i] = Number(tmp & 255n); tmp >>= 8n; }
+      if ((x & 1n) !== 0n) out[31] |= 128;
+      return encodeBase58(out);
+    }
+          function showStatus(msg, isErr = false) {
       const box = $("statusBox");
       box.style.display = "block";
-      box.style.borderColor = isError ? "rgba(239,68,68,0.5)" : "rgba(56,189,248,0.35)";
-      box.style.background = isError ? "rgba(239,68,68,0.14)" : "rgba(56,189,248,0.12)";
-      box.style.color = isError ? "#fecaca" : "#bae6fd";
+      box.style.borderColor = isErr ? "rgba(239,68,68,0.5)" : "rgba(56,189,248,0.35)";
+      box.style.background = isErr ? "rgba(239,68,68,0.14)" : "rgba(56,189,248,0.12)";
+      box.style.color = isErr ? "#fecaca" : "#bae6fd";
       box.textContent = msg;
     }
 
     function applyMode(mode) {
       localStorage.setItem(KEYS.mode, mode);
-      const isMainnet = mode === "MAINNET";
-      $("topbar").classList.toggle("mainnet-mode", isMainnet);
-      $("modeBadge").textContent = isMainnet ? "MODE: MAINNET (SOL ASLI)" : "MODE: SIMULASI";
-      $("modeBadge").classList.toggle("mainnet", isMainnet);
+      const isMain = mode === "MAINNET";
+      $("topbar").classList.toggle("mainnet-mode", isMain);
+      $("modeBadge").textContent = isMain ? "MODE: MAINNET (SOL ASLI)" : "MODE: SIMULASI";
+      $("modeBadge").classList.toggle("mainnet", isMain);
     }
 
     function renderRpcStatus() {
       const saved = localStorage.getItem(KEYS.rpc) || "";
-      if (!saved) {
-        $("rpcStatus").textContent = "Belum disimpan";
-        return;
-      }
-      const host = saved.includes("solana-mainnet") ? "Solana Mainnet RPC tersimpan" : "RPC URL tersimpan";
-      $("rpcStatus").textContent = host + " (lokal di HP)";
+      $("rpcStatus").textContent = saved
+        ? (saved.includes("solana-mainnet") ? "Solana Mainnet RPC tersimpan (lokal di HP)" : "RPC URL tersimpan (lokal di HP)")
+        : "Belum disimpan";
     }
 
-    function simpleXorCipher(text, pin) {
-      let out = "";
-      for (let i = 0; i < text.length; i++) {
-        const code = text.charCodeAt(i) ^ pin.charCodeAt(i % pin.length);
-        out += String.fromCharCode(code);
-      }
-      return btoa(unescape(encodeURIComponent(out)));
+    function xorCrypt(text, pin) {
+      let s = "";
+      for (let i = 0; i < text.length; i++) s += String.fromCharCode(text.charCodeAt(i) ^ pin.charCodeAt(i % pin.length));
+      return btoa(unescape(encodeURIComponent(s)));
     }
 
-    function simpleXorDecipher(b64, pin) {
+    function xorDecrypt(b64, pin) {
       const raw = decodeURIComponent(escape(atob(b64)));
-      let out = "";
-      for (let i = 0; i < raw.length; i++) {
-        const code = raw.charCodeAt(i) ^ pin.charCodeAt(i % pin.length);
-        out += String.fromCharCode(code);
-      }
-      return out;
-    }
-
-    async function deriveMockAddress(phrase) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(phrase.trim()));
-      const bytes = Array.from(new Uint8Array(buf)).slice(0, 16);
-      const hex = bytes.map((b) => b.toString(16).padStart(2, "0")).join("");
-      return "DraftSol" + hex.slice(0, 28) + " (Perlu Keypair Ed25519 Asli)";
+      let s = "";
+      for (let i = 0; i < raw.length; i++) s += String.fromCharCode(raw.charCodeAt(i) ^ pin.charCodeAt(i % pin.length));
+      return s;
     }
 
     function renderWalletSummary() {
-      const rawPack = localStorage.getItem(KEYS.walletPack);
-      if (!rawPack) {
-        $("walletAddr").textContent = "Belum dibuat";
-        return;
-      }
-      try {
-        const pack = JSON.parse(rawPack);
-        $("walletAddr").textContent = pack.previewAddr || "Tersimpan (Terkunci PIN)";
-      } catch {
-        $("walletAddr").textContent = "Data wallet tersimpan";
-      }
+      const raw = localStorage.getItem(KEYS.walletPack);
+      if (!raw) { $("walletAddr").textContent = "Belum dibuat"; $("solBalance").textContent = "Belum dicek"; return; }
+      try { $("walletAddr").textContent = JSON.parse(raw).publicKeyBase58 || "Tersimpan"; }
+      catch { $("walletAddr").textContent = "Data wallet tersimpan"; }
     }
 
-    $("btnModeSim").addEventListener("click", () => {
-      applyMode("SIMULASI");
-      showStatus("Mode SIMULASI aktif. Aman untuk latihan tanpa dana SOL asli.");
-    });
-
-    $("btnModeMainnet").addEventListener("click", () => {
-      const ok = confirm("Yakin beralih ke MODE MAINNET? Pastikan kamu mengerti risiko transaksi SOL asli.");
-      if (!ok) return;
+    $("btnModeSim").onclick = () => { applyMode("SIMULASI"); showStatus("Mode SIMULASI aktif."); };
+    $("btnModeMainnet").onclick = () => {
+      if (!confirm("Yakin beralih ke MODE MAINNET?")) return;
       applyMode("MAINNET");
-      showStatus("Mode MAINNET diaktifkan. Eksekusi transaksi on-chain akan diaktifkan pada modul berikutnya.", true);
-    });
+      showStatus("Mode MAINNET diaktifkan.", true);
+    };
+    $("btnToggleRpc").onclick = () => { $("rpcInput").type = $("rpcInput").type === "password" ? "text" : "password"; };
+    $("btnSaveRpc").onclick = () => {
+      const v = $("rpcInput").value.trim();
+      if (!v.startsWith("https://")) return showStatus("URL RPC harus diawali https://", true);
+      localStorage.setItem(KEYS.rpc, v); $("rpcInput").value = ""; renderRpcStatus();
+      showStatus("RPC URL tersimpan lokal di HP.");
+    };
+    $("btnClearRpc").onclick = () => { localStorage.removeItem(KEYS.rpc); $("rpcInput").value = ""; renderRpcStatus(); showStatus("RPC URL dihapus."); };
 
-    $("btnToggleRpc").addEventListener("click", () => {
-      const inp = $("rpcInput");
-      inp.type = inp.type === "password" ? "text" : "password";
-    });
+    $("btnGenPhrase").onclick = () => {
+      const a = new Uint32Array(12); crypto.getRandomValues(a);
+      $("phraseInput").value = Array.from(a, (n) => WORD_BANK[n % WORD_BANK.length]).join(" ");
+      showStatus("12 kata acak dibuat. Simpan & kunci dengan PIN.");
+    };
 
-    $("btnSaveRpc").addEventListener("click", () => {
-      const val = $("rpcInput").value.trim();
-      if (!val.startsWith("https://")) {
-        showStatus("Masukkan URL RPC valid yang diawali https://", true);
-        return;
-      }
-      localStorage.setItem(KEYS.rpc, val);
-      $("rpcInput").value = "";
-      renderRpcStatus();
-      showStatus("RPC URL berhasil disimpan secara lokal di perangkat.");
-    });
-
-    $("btnClearRpc").addEventListener("click", () => {
-      localStorage.removeItem(KEYS.rpc);
-      $("rpcInput").value = "";
-      renderRpcStatus();
-      showStatus("RPC URL dihapus dari penyimpanan lokal.");
-    });
-
-    $("btnGenPhrase").addEventListener("click", () => {
-      const words = [];
-      for (let i = 0; i < 12; i++) {
-        const idx = Math.floor(Math.random() * WORDLIST_SAMPLE.length);
-        words.push(WORDLIST_SAMPLE[idx]);
-      }
-      $("phraseInput").value = words.join(" ");
-      showStatus("Contoh 12 kata dibuat (draft lokal). Simpan & kunci dengan PIN sebelum dipakai.");
-    });
-
-    $("btnSaveWallet").addEventListener("click", async () => {
-      const pin = $("pinInput").value.trim();
-      const phrase = $("phraseInput").value.trim().replace(/\s+/g, " ");
-      if (pin.length < 4) {
-        showStatus("PIN lokal minimal 4 karakter/angka.", true);
-        return;
-      }
-      if (phrase.split(" ").length < 12) {
-        showStatus("Masukkan minimal 12 kata seed phrase.", true);
-        return;
-      }
-      const cipher = simpleXorCipher(phrase, pin);
-      const previewAddr = await deriveMockAddress(phrase);
-      localStorage.setItem(KEYS.walletPack, JSON.stringify({ cipher, previewAddr }));
-      $("phraseInput").value = "";
-      $("pinInput").value = "";
-      renderWalletSummary();
-      showStatus("Seed phrase dienkripsi dengan PIN lokal dan disimpan.");
-    });
-
-    $("btnUnlockWallet").addEventListener("click", () => {
-      const pin = $("pinInput").value.trim();
-      const rawPack = localStorage.getItem(KEYS.walletPack);
-      if (!rawPack) {
-        showStatus("Belum ada wallet tersimpan.", true);
-        return;
-      }
-      if (!pin) {
-        showStatus("Masukkan PIN lokal untuk membuka seed phrase.", true);
-        return;
-      }
+    $("btnSaveWallet").onclick = async () => {
+      const pin = $("pinInput").value.trim(), phrase = $("phraseInput").value.trim().replace(/\s+/g, " ");
+      if (pin.length < 4) return showStatus("PIN minimal 4 karakter/angka.", true);
+      if (phrase.split(" ").filter(Boolean).length < 12) return showStatus("Masukkan minimal 12 kata.", true);
       try {
-        const pack = JSON.parse(rawPack);
-        const phrase = simpleXorDecipher(pack.cipher, pin);
-        const words = phrase.trim().split(" ");
-        if (words.length < 12 || !/^[a-zA-Z\s]+$/.test(phrase)) {
-          showStatus("PIN salah atau data tidak cocok.", true);
-          return;
-        }
+        const publicKeyBase58 = await deriveSolanaPublicKeyBase58(phrase);
+        localStorage.setItem(KEYS.walletPack, JSON.stringify({ cipher: xorCrypt(phrase, pin), publicKeyBase58 }));
+        $("phraseInput").value = ""; $("pinInput").value = ""; renderWalletSummary();
+        showStatus("Wallet Solana Base58 berhasil dibuat & dikunci PIN.");
+      } catch (e) { showStatus("Gagal buat wallet: " + (e.message || e), true); }
+    };
+
+    $("btnUnlockWallet").onclick = () => {
+      const pin = $("pinInput").value.trim(), raw = localStorage.getItem(KEYS.walletPack);
+      if (!raw) return showStatus("Belum ada wallet tersimpan.", true);
+      if (!pin) return showStatus("Masukkan PIN lokal dulu.", true);
+      try {
+        const phrase = xorDecrypt(JSON.parse(raw).cipher, pin);
+        if (phrase.trim().split(/\s+/).length < 12 || !/^[a-zA-Z\s]+$/.test(phrase)) return showStatus("PIN salah.", true);
         $("phraseInput").value = phrase;
-        showStatus("PIN cocok. Seed phrase ditampilkan untuk dicek/di-export.");
-      } catch {
-        showStatus("PIN salah atau gagal membuka data terenkripsi.", true);
+        showStatus("PIN cocok. Seed phrase ditampilkan.");
+      } catch { showStatus("PIN salah atau data tidak cocok.", true); }
+    };
+
+    $("btnCheckBalance").onclick = async () => {
+      const rpc = (localStorage.getItem(KEYS.rpc) || "").trim(), raw = localStorage.getItem(KEYS.walletPack);
+      if (!rpc) return showStatus("Simpan RPC Alchemy dulu.", true);
+      if (!raw) return showStatus("Buat/import wallet dulu.", true);
+      let pubkey = "";
+      try { pubkey = JSON.parse(raw).publicKeyBase58 || ""; } catch {}
+      if (!pubkey) return showStatus("Alamat wallet tidak ditemukan.", true);
+      $("solBalance").textContent = "Mengecek via RPC...";
+      try {
+        const r = await fetch(rpc, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getBalance", params: [pubkey, { commitment: "confirmed" }] })
+        });
+        const j = await r.json();
+        if (j.error) throw new Error(j.error.message || "Error RPC");
+        const sol = Number(j.result?.value ?? 0) / 1e9;
+        const usable = Math.max(0, sol - 0.015);
+        $("solBalance").textContent = `${sol.toFixed(6)} SOL (Cadangan Gas: 0.015 SOL | Siap Trade: ${usable.toFixed(6)} SOL)`;
+        showStatus("Saldo SOL berhasil dicek via RPC.");
+      } catch (e) {
+        $("solBalance").textContent = "Gagal cek saldo";
+        showStatus("Error RPC: " + (e.message || e), true);
       }
-    });
+    };
 
     applyMode(localStorage.getItem(KEYS.mode) || "SIMULASI");
     renderRpcStatus();
