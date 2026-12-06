@@ -131,7 +131,25 @@
     </section>
 
     <section class="card">
-      <h2><span>3. Edukasi: Beli di Pump.fun, Jual Setelah ke PumpSwap</span></h2>
+      <h2><span>3. Filter & Deteksi Fase Token (Pump.fun / PumpSwap)</span></h2>
+      <p class="hint">
+        Masukkan <strong>Mint Address</strong> token Solana untuk mengecek akun mint via RPC Alchemy dan mendeteksi fase jalur likuiditasnya.
+      </p>
+      <label for="mintInput">Token Mint Address (Base58)</label>
+      <input id="mintInput" type="text" placeholder="Tempel alamat mint token Solana di sini..." />
+      <div class="row">
+        <button id="btnDetectPhase" type="button" class="info">Deteksi Fase Token (RPC)</button>
+        <button id="btnClearMint" type="button">Bersihkan Mint</button>
+      </div>
+      <div class="kv">
+        <strong>Status Mint:</strong> <span id="mintStatus">Belum dicek</span><br />
+        <strong>Fase Terdeteksi:</strong> <span id="tokenPhase">-</span><br />
+        <strong>Rute Eksekusi Disarankan:</strong> <span id="routeAdvice">-</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>4. Edukasi: Beli di Pump.fun, Jual Setelah ke PumpSwap</span></h2>
       <p class="hint">
         Catatan penting saat token yang kamu beli di fase <strong>Pump.fun</strong> keburu naik dan migrasi ke <strong>PumpSwap</strong> sebelum dijual:
       </p>
@@ -149,8 +167,20 @@
       "breeze","frost","maple","stone","cloud","spark","ridge","pine"
     ];
     const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    const PUMP_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
+    const PUMPSWAP_PROGRAM = "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA";
     const KEYS = { mode: "stvl_mode_v1", rpc: "stvl_rpc_url_v1", walletPack: "stvl_wallet_pack_v2" };
     const $ = (id) => document.getElementById(id);
+
+    function isValidBase58Pubkey(addr) {
+      if (!addr || typeof addr !== "string") return false;
+      const s = addr.trim();
+      if (s.length < 32 || s.length > 44) return false;
+      for (let i = 0; i < s.length; i++) {
+        if (!B58.includes(s[i])) return false;
+      }
+      return true;
+    }
 
     function encodeBase58(bytes) {
       if (!bytes || !bytes.length) return "";
@@ -244,7 +274,8 @@
       if ((x & 1n) !== 0n) out[31] |= 128;
       return encodeBase58(out);
     }
-          function showStatus(msg, isErr = false) {
+      
+    function showStatus(msg, isErr = false) {
       const box = $("statusBox");
       box.style.display = "block";
       box.style.borderColor = isErr ? "rgba(239,68,68,0.5)" : "rgba(56,189,248,0.35)";
@@ -355,6 +386,65 @@
       } catch (e) {
         $("solBalance").textContent = "Gagal cek saldo";
         showStatus("Error RPC: " + (e.message || e), true);
+      }
+    };
+
+    $("btnClearMint").onclick = () => {
+      $("mintInput").value = "";
+      $("mintStatus").textContent = "Belum dicek";
+      $("tokenPhase").textContent = "-";
+      $("routeAdvice").textContent = "-";
+    };
+
+    $("btnDetectPhase").onclick = async () => {
+      const rpc = (localStorage.getItem(KEYS.rpc) || "").trim();
+      const mint = $("mintInput").value.trim();
+      if (!rpc) return showStatus("Simpan RPC Alchemy dulu sebelum deteksi token.", true);
+      if (!isValidBase58Pubkey(mint)) return showStatus("Format Mint Address Solana tidak valid (Base58).", true);
+
+      $("mintStatus").textContent = "Mengecek akun mint via RPC...";
+      $("tokenPhase").textContent = "Menganalisis...";
+      $("routeAdvice").textContent = "-";
+
+      try {
+        const r = await fetch(rpc, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 2,
+            method: "getAccountInfo",
+            params: [mint, { encoding: "jsonParsed", commitment: "confirmed" }]
+          })
+        });
+        const j = await r.json();
+        if (j.error) throw new Error(j.error.message || "Error RPC");
+        const acc = j.result?.value;
+        if (!acc) {
+          $("mintStatus").textContent = "Akun mint tidak ditemukan di Mainnet";
+          $("tokenPhase").textContent = "DIBLOKIR / TIDAK VALID";
+          $("routeAdvice").textContent = "Jangan eksekusi — pastikan alamat mint benar.";
+          return showStatus("Akun mint tidak ditemukan di Solana Mainnet.", true);
+        }
+
+        const owner = acc.owner || "-";
+        const parsedType = acc.data?.parsed?.type || "raw";
+        const supply = acc.data?.parsed?.info?.supply ?? "-";
+        $("mintStatus").textContent = `Valid (Owner: ${owner.slice(0, 8)}... | Tipe: ${parsedType} | Supply: ${supply})`;
+
+        if (mint.toLowerCase().endsWith("pump")) {
+          $("tokenPhase").textContent = "FUNGSI / FASE PUMP.FUN (Cek Bonding Curve vs Pool PumpSwap)";
+          $("routeAdvice").textContent = "Jika masih bonding curve → rute Pump.fun. Jika sudah migrasi → arahkan SELL ke rute PumpSwap.";
+        } else {
+          $("tokenPhase").textContent = "SPL TOKEN / NON-SUFFIX PUMP (Perlu Verifikasi Pool Pump.fun / PumpSwap)";
+          $("routeAdvice").textContent = "Saring ketat: pastikan token memang berada di jalur Pump.fun / PumpSwap sebelum buy.";
+        }
+        showStatus("Pengecekan mint & fase token selesai.");
+      } catch (e) {
+        $("mintStatus").textContent = "Gagal cek mint via RPC";
+        $("tokenPhase").textContent = "Error jaringan/RPC";
+        $("routeAdvice").textContent = "-";
+        showStatus("Error RPC saat cek mint: " + (e.message || e), true);
       }
     };
 
