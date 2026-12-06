@@ -44,11 +44,12 @@
     }
     textarea { min-height: 76px; resize: vertical; font-family: monospace; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .grid-2 { display: table; width: 100%; border-spacing: 8px 0; margin: 8px -8px 0; }
-    .col-2 { display: table-cell; width: 50%; vertical-align: top; }
+    .grid-2 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .col-2 { flex: 1 1 150px; min-width: 0; }
     button {
       border: 0; border-radius: 10px; padding: 10px 13px; font-size: 13px; font-weight: 600;
       cursor: pointer; background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      touch-action: manipulation;
     }
     button.primary { background: #16a34a; border-color: #22c55e; color: #fff; }
     button.warn { background: #b45309; border-color: #f59e0b; color: #fff; }
@@ -231,10 +232,33 @@
       walletPack: "stvl_wallet_pack_v2",
       lastSol: "stvl_last_sol_v1"
     };
+    const memStore = {};
     const $ = (id) => document.getElementById(id);
+
+    function safeGetItem(k) {
+      try {
+        if (window.localStorage) return window.localStorage.getItem(k);
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+    }
+
+    function safeSetItem(k, v) {
+      memStore[k] = String(v);
+      try {
+        if (window.localStorage) window.localStorage.setItem(k, String(v));
+      } catch (e) {}
+    }
+
+    function safeRemoveItem(k) {
+      delete memStore[k];
+      try {
+        if (window.localStorage) window.localStorage.removeItem(k);
+      } catch (e) {}
+    }
 
     function appendLog(msg) {
       const box = $("activityLog");
+      if (!box) return;
       const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
       box.textContent += "\n[" + now + "] " + msg;
       box.scrollTop = box.scrollHeight;
@@ -341,6 +365,7 @@
 
     function showStatus(msg, isErr = false) {
       const box = $("statusBox");
+      if (!box) return;
       box.style.display = "block";
       box.style.borderColor = isErr ? "rgba(239,68,68,0.5)" : "rgba(56,189,248,0.35)";
       box.style.background = isErr ? "rgba(239,68,68,0.14)" : "rgba(56,189,248,0.12)";
@@ -349,7 +374,7 @@
     }
 
     function applyMode(mode) {
-      localStorage.setItem(KEYS.mode, mode);
+      safeSetItem(KEYS.mode, mode);
       const isMain = mode === "MAINNET";
       $("topbar").classList.toggle("mainnet-mode", isMain);
       $("modeBadge").textContent = isMain ? "MODE: MAINNET (SOL ASLI)" : "MODE: SIMULASI";
@@ -357,7 +382,7 @@
     }
 
     function renderRpcStatus() {
-      const saved = localStorage.getItem(KEYS.rpc) || "";
+      const saved = safeGetItem(KEYS.rpc) || "";
       $("rpcStatus").textContent = saved
         ? (saved.includes("solana-mainnet") ? "Solana Mainnet RPC tersimpan (lokal di HP)" : "RPC URL tersimpan (lokal di HP)")
         : "Belum disimpan";
@@ -377,11 +402,11 @@
     }
 
     function renderWalletSummary() {
-      const raw = localStorage.getItem(KEYS.walletPack);
+      const raw = safeGetItem(KEYS.walletPack);
       if (!raw) { $("walletAddr").textContent = "Belum dibuat"; $("solBalance").textContent = "Belum dicek"; return; }
       try { $("walletAddr").textContent = JSON.parse(raw).publicKeyBase58 || "Tersimpan"; }
       catch { $("walletAddr").textContent = "Data wallet tersimpan"; }
-      const lastSol = parseFloat(localStorage.getItem(KEYS.lastSol) || "NaN");
+      const lastSol = parseFloat(safeGetItem(KEYS.lastSol) || "NaN");
       if (!Number.isNaN(lastSol)) {
         const usable = Math.max(0, lastSol - GAS_RESERVE_SOL);
         $("solBalance").textContent = `${lastSol.toFixed(6)} SOL (Cadangan Gas: ${GAS_RESERVE_SOL.toFixed(3)} SOL | Siap Trade: ${usable.toFixed(6)} SOL)`;
@@ -389,14 +414,14 @@
     }
 
     function getSavedPubkey() {
-      const raw = localStorage.getItem(KEYS.walletPack);
+      const raw = safeGetItem(KEYS.walletPack);
       if (!raw) return "";
       try { return JSON.parse(raw).publicKeyBase58 || ""; } catch { return ""; }
     }
 
     function evaluateGasGuard(buyAmountSol, prioFeeSol) {
-      const mode = localStorage.getItem(KEYS.mode) || "SIMULASI";
-      const lastSol = parseFloat(localStorage.getItem(KEYS.lastSol) || "NaN");
+      const mode = safeGetItem(KEYS.mode) || "SIMULASI";
+      const lastSol = parseFloat(safeGetItem(KEYS.lastSol) || "NaN");
       const totalNeeded = buyAmountSol + prioFeeSol;
 
       if (mode !== "MAINNET") {
@@ -419,232 +444,244 @@
       return { ok: true, simulated: false, totalNeeded, usable };
     }
 
-    $("btnModeSim").onclick = () => {
-      applyMode("SIMULASI");
-      showStatus("Mode SIMULASI aktif.");
-      appendLog("Mode diubah ke SIMULASI.");
-    };
+    function bindAllEvents() {
+      $("btnModeSim").onclick = () => {
+        applyMode("SIMULASI");
+        showStatus("Mode SIMULASI aktif.");
+        appendLog("Mode diubah ke SIMULASI.");
+      };
 
-    $("btnModeMainnet").onclick = () => {
-      if (!confirm("Yakin beralih ke MODE MAINNET?")) return;
-      applyMode("MAINNET");
-      showStatus("Mode MAINNET diaktifkan. Cadangan gas 0.015 SOL selalu aktif.", true);
-      appendLog("PERINGATAN: Mode MAINNET diaktifkan.");
-    };
+      $("btnModeMainnet").onclick = () => {
+        if (!confirm("Yakin beralih ke MODE MAINNET?")) return;
+        applyMode("MAINNET");
+        showStatus("Mode MAINNET diaktifkan. Cadangan gas 0.015 SOL selalu aktif.", true);
+        appendLog("PERINGATAN: Mode MAINNET diaktifkan.");
+      };
 
-    $("btnToggleRpc").onclick = () => { $("rpcInput").type = $("rpcInput").type === "password" ? "text" : "password"; };
+      $("btnToggleRpc").onclick = () => { $("rpcInput").type = $("rpcInput").type === "password" ? "text" : "password"; };
 
-    $("btnSaveRpc").onclick = () => {
-      const v = $("rpcInput").value.trim();
-      if (!v.startsWith("https://")) return showStatus("URL RPC harus diawali https://", true);
-      localStorage.setItem(KEYS.rpc, v); $("rpcInput").value = ""; renderRpcStatus();
-      showStatus("RPC URL tersimpan lokal di HP.");
-      appendLog("RPC URL disimpan di penyimpanan lokal.");
-    };
+      $("btnSaveRpc").onclick = () => {
+        const v = $("rpcInput").value.trim();
+        if (!v.startsWith("https://")) return showStatus("URL RPC harus diawali https://", true);
+        safeSetItem(KEYS.rpc, v); $("rpcInput").value = ""; renderRpcStatus();
+        showStatus("RPC URL tersimpan lokal di HP.");
+        appendLog("RPC URL disimpan di penyimpanan lokal.");
+      };
 
-    $("btnClearRpc").onclick = () => {
-      localStorage.removeItem(KEYS.rpc); $("rpcInput").value = ""; renderRpcStatus();
-      showStatus("RPC URL dihapus.");
-      appendLog("RPC URL dihapus dari penyimpanan lokal.");
-    };
+      $("btnClearRpc").onclick = () => {
+        safeRemoveItem(KEYS.rpc); $("rpcInput").value = ""; renderRpcStatus();
+        showStatus("RPC URL dihapus.");
+        appendLog("RPC URL dihapus dari penyimpanan lokal.");
+      };
 
-    $("btnGenPhrase").onclick = () => {
-      const a = new Uint32Array(12); crypto.getRandomValues(a);
-      $("phraseInput").value = Array.from(a, (n) => WORD_BANK[n % WORD_BANK.length]).join(" ");
-      showStatus("12 kata acak dibuat. Simpan & kunci dengan PIN.");
-      appendLog("Seed phrase 12 kata dibuat secara lokal.");
-    };
+      $("btnGenPhrase").onclick = () => {
+        const a = new Uint32Array(12); crypto.getRandomValues(a);
+        $("phraseInput").value = Array.from(a, (n) => WORD_BANK[n % WORD_BANK.length]).join(" ");
+        showStatus("12 kata acak dibuat. Simpan & kunci dengan PIN.");
+        appendLog("Seed phrase 12 kata dibuat secara lokal.");
+      };
 
-    $("btnSaveWallet").onclick = async () => {
-      const pin = $("pinInput").value.trim(), phrase = $("phraseInput").value.trim().replace(/\s+/g, " ");
-      if (pin.length < 4) return showStatus("PIN minimal 4 karakter/angka.", true);
-      if (phrase.split(" ").filter(Boolean).length < 12) return showStatus("Masukkan minimal 12 kata.", true);
-      try {
-        const publicKeyBase58 = await deriveSolanaPublicKeyBase58(phrase);
-        localStorage.setItem(KEYS.walletPack, JSON.stringify({ cipher: xorCrypt(phrase, pin), publicKeyBase58 }));
-        $("phraseInput").value = ""; $("pinInput").value = ""; renderWalletSummary();
-        showStatus("Wallet Solana Base58 berhasil dibuat & dikunci PIN.");
-        appendLog("Wallet tersimpan & terenkripsi PIN: " + publicKeyBase58);
-      } catch (e) { showStatus("Gagal buat wallet: " + (e.message || e), true); }
-    };
+      $("btnSaveWallet").onclick = async () => {
+        const pin = $("pinInput").value.trim(), phrase = $("phraseInput").value.trim().replace(/\s+/g, " ");
+        if (pin.length < 4) return showStatus("PIN minimal 4 karakter/angka.", true);
+        if (phrase.split(" ").filter(Boolean).length < 12) return showStatus("Masukkan minimal 12 kata.", true);
+        try {
+          const publicKeyBase58 = await deriveSolanaPublicKeyBase58(phrase);
+          safeSetItem(KEYS.walletPack, JSON.stringify({ cipher: xorCrypt(phrase, pin), publicKeyBase58 }));
+          $("phraseInput").value = ""; $("pinInput").value = ""; renderWalletSummary();
+          showStatus("Wallet Solana Base58 berhasil dibuat & dikunci PIN.");
+          appendLog("Wallet tersimpan & terenkripsi PIN: " + publicKeyBase58);
+        } catch (e) { showStatus("Gagal buat wallet: " + (e.message || e), true); }
+      };
 
-    $("btnUnlockWallet").onclick = () => {
-      const pin = $("pinInput").value.trim(), raw = localStorage.getItem(KEYS.walletPack);
-      if (!raw) return showStatus("Belum ada wallet tersimpan.", true);
-      if (!pin) return showStatus("Masukkan PIN lokal dulu.", true);
-      try {
-        const phrase = xorDecrypt(JSON.parse(raw).cipher, pin);
-        if (phrase.trim().split(/\s+/).length < 12 || !/^[a-zA-Z\s]+$/.test(phrase)) return showStatus("PIN salah.", true);
-        $("phraseInput").value = phrase;
-        showStatus("PIN cocok. Seed phrase ditampilkan.");
-        appendLog("Seed phrase dibuka dengan PIN lokal.");
-      } catch { showStatus("PIN salah atau data tidak cocok.", true); }
-    };
+      $("btnUnlockWallet").onclick = () => {
+        const pin = $("pinInput").value.trim(), raw = safeGetItem(KEYS.walletPack);
+        if (!raw) return showStatus("Belum ada wallet tersimpan.", true);
+        if (!pin) return showStatus("Masukkan PIN lokal dulu.", true);
+        try {
+          const phrase = xorDecrypt(JSON.parse(raw).cipher, pin);
+          if (phrase.trim().split(/\s+/).length < 12 || !/^[a-zA-Z\s]+$/.test(phrase)) return showStatus("PIN salah.", true);
+          $("phraseInput").value = phrase;
+          showStatus("PIN cocok. Seed phrase ditampilkan.");
+          appendLog("Seed phrase dibuka dengan PIN lokal.");
+        } catch { showStatus("PIN salah atau data tidak cocok.", true); }
+      };
 
-    $("btnCheckBalance").onclick = async () => {
-      const rpc = (localStorage.getItem(KEYS.rpc) || "").trim();
-      const pubkey = getSavedPubkey();
-      if (!rpc) return showStatus("Simpan RPC Alchemy dulu.", true);
-      if (!pubkey) return showStatus("Buat/import wallet dulu.", true);
-      $("solBalance").textContent = "Mengecek via RPC...";
-      try {
-        const r = await fetch(rpc, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getBalance", params: [pubkey, { commitment: "confirmed" }] })
-        });
-        const j = await r.json();
-        if (j.error) throw new Error(j.error.message || "Error RPC");
-        const sol = Number(j.result?.value ?? 0) / 1e9;
-        localStorage.setItem(KEYS.lastSol, String(sol));
-        const usable = Math.max(0, sol - GAS_RESERVE_SOL);
-        $("solBalance").textContent = `${sol.toFixed(6)} SOL (Cadangan Gas: ${GAS_RESERVE_SOL.toFixed(3)} SOL | Siap Trade: ${usable.toFixed(6)} SOL)`;
-        showStatus("Saldo SOL berhasil dicek via RPC.");
-        appendLog(`Saldo RPC: ${sol.toFixed(6)} SOL | Siap trade: ${usable.toFixed(6)} SOL.`);
-      } catch (e) {
-        $("solBalance").textContent = "Gagal cek saldo";
-        showStatus("Error RPC: " + (e.message || e), true);
-        appendLog("Error cek saldo RPC: " + (e.message || e));
-      }
-    };
-
-    $("btnClearMint").onclick = () => {
-      $("mintInput").value = "";
-      $("mintStatus").textContent = "Belum dicek";
-      $("tokenPhase").textContent = "-";
-      $("routeAdvice").textContent = "-";
-    };
-
-    $("btnDetectPhase").onclick = async () => {
-      const rpc = (localStorage.getItem(KEYS.rpc) || "").trim();
-      const mint = $("mintInput").value.trim();
-      if (!rpc) return showStatus("Simpan RPC Alchemy dulu sebelum deteksi token.", true);
-      if (!isValidBase58Pubkey(mint)) return showStatus("Format Mint Address Solana tidak valid (Base58).", true);
-
-      $("mintStatus").textContent = "Mengecek akun mint via RPC...";
-      $("tokenPhase").textContent = "Menganalisis...";
-      $("routeAdvice").textContent = "-";
-
-      try {
-        const r = await fetch(rpc, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            jsonrpc: "2.0", id: 2, method: "getAccountInfo",
-            params: [mint, { encoding: "jsonParsed", commitment: "confirmed" }]
-          })
-        });
-        const j = await r.json();
-        if (j.error) throw new Error(j.error.message || "Error RPC");
-        const acc = j.result?.value;
-        if (!acc) {
-          $("mintStatus").textContent = "Akun mint tidak ditemukan di Mainnet";
-          $("tokenPhase").textContent = "DIBLOKIR / TIDAK VALID";
-          $("routeAdvice").textContent = "Jangan eksekusi — pastikan alamat mint benar.";
-          appendLog("Mint tidak ditemukan di Mainnet: " + mint);
-          return showStatus("Akun mint tidak ditemukan di Solana Mainnet.", true);
+      $("btnCheckBalance").onclick = async () => {
+        const rpc = (safeGetItem(KEYS.rpc) || "").trim();
+        const pubkey = getSavedPubkey();
+        if (!rpc) return showStatus("Simpan RPC Alchemy dulu.", true);
+        if (!pubkey) return showStatus("Buat/import wallet dulu.", true);
+        $("solBalance").textContent = "Mengecek via RPC...";
+        try {
+          const r = await fetch(rpc, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getBalance", params: [pubkey, { commitment: "confirmed" }] })
+          });
+          const j = await r.json();
+          if (j.error) throw new Error(j.error.message || "Error RPC");
+          const sol = Number(j.result?.value ?? 0) / 1e9;
+          safeSetItem(KEYS.lastSol, String(sol));
+          const usable = Math.max(0, sol - GAS_RESERVE_SOL);
+          $("solBalance").textContent = `${sol.toFixed(6)} SOL (Cadangan Gas: ${GAS_RESERVE_SOL.toFixed(3)} SOL | Siap Trade: ${usable.toFixed(6)} SOL)`;
+          showStatus("Saldo SOL berhasil dicek via RPC.");
+          appendLog(`Saldo RPC: ${sol.toFixed(6)} SOL | Siap trade: ${usable.toFixed(6)} SOL.`);
+        } catch (e) {
+          $("solBalance").textContent = "Gagal cek saldo";
+          showStatus("Error RPC: " + (e.message || e), true);
+          appendLog("Error cek saldo RPC: " + (e.message || e));
         }
+      };
 
-        const owner = acc.owner || "-";
-        const parsedType = acc.data?.parsed?.type || "raw";
-        const supply = acc.data?.parsed?.info?.supply ?? "-";
-        $("mintStatus").textContent = `Valid (Owner: ${owner.slice(0, 8)}... | Tipe: ${parsedType} | Supply: ${supply})`;
-
-        if (mint.toLowerCase().endsWith("pump")) {
-          $("tokenPhase").textContent = "FASE PUMP.FUN (Cek Bonding Curve vs Pool PumpSwap)";
-          $("routeAdvice").textContent = "Jika masih bonding curve -> rute Pump.fun. Jika sudah migrasi -> arahkan SELL ke rute PumpSwap.";
-          if ($("sellRouteSelect").value === "AUTO") $("sellRouteSelect").value = "PUMPFUN";
-        } else {
-          $("tokenPhase").textContent = "SPL TOKEN / NON-SUFFIX PUMP (Perlu Verifikasi Pool Pump.fun / PumpSwap)";
-          $("routeAdvice").textContent = "Saring ketat: pastikan token berada di jalur Pump.fun / PumpSwap sebelum buy.";
-          if ($("sellRouteSelect").value === "AUTO") $("sellRouteSelect").value = "PUMPSWAP";
-        }
-        showStatus("Pengecekan mint & fase token selesai.");
-        appendLog(`Deteksi mint ${mint.slice(0, 8)}... selesai.`);
-      } catch (e) {
-        $("mintStatus").textContent = "Gagal cek mint via RPC";
-        $("tokenPhase").textContent = "Error jaringan/RPC";
+      $("btnClearMint").onclick = () => {
+        $("mintInput").value = "";
+        $("mintStatus").textContent = "Belum dicek";
+        $("tokenPhase").textContent = "-";
         $("routeAdvice").textContent = "-";
-        showStatus("Error RPC saat cek mint: " + (e.message || e), true);
-      }
-    };
+      };
 
-    $("btnSimBuy").onclick = () => {
-      const mint = $("mintInput").value.trim();
-      const buyAmt = parseFloat($("tradeAmountSol").value || "0");
-      const prio = parseFloat($("priorityFeeSol").value || "0");
-      const slip = parseFloat($("slippagePct").value || "15");
-      if (!isValidBase58Pubkey(mint)) return showStatus("Masukkan Mint Address token yang valid dulu.", true);
-      if (Number.isNaN(buyAmt) || buyAmt <= 0) return showStatus("Nominal Buy SOL harus lebih dari 0.", true);
+      $("btnDetectPhase").onclick = async () => {
+        const rpc = (safeGetItem(KEYS.rpc) || "").trim();
+        const mint = $("mintInput").value.trim();
+        if (!rpc) return showStatus("Simpan RPC Alchemy dulu sebelum deteksi token.", true);
+        if (!isValidBase58Pubkey(mint)) return showStatus("Format Mint Address Solana tidak valid (Base58).", true);
 
-      const guard = evaluateGasGuard(buyAmt, Number.isNaN(prio) ? 0.001 : prio);
-      if (!guard.ok) return showStatus(guard.reason, true);
+        $("mintStatus").textContent = "Mengecek akun mint via RPC...";
+        $("tokenPhase").textContent = "Menganalisis...";
+        $("routeAdvice").textContent = "-";
 
-      const tag = guard.simulated ? "[SIMULASI BUY]" : "[MAINNET PRE-CHECK BUY]";
-      showStatus(`${tag} Order buy ${buyAmt} SOL (slippage ${slip}%) siap divalidasi.`);
-      appendLog(`${tag} Mint=${mint.slice(0, 8)}... | Buy=${buyAmt} SOL | Slippage=${slip}% | Prio=${prio} SOL`);
-    };
-
-    $("btnSimSell").onclick = () => {
-      const mint = $("mintInput").value.trim();
-      const route = $("sellRouteSelect").value;
-      const slip = parseFloat($("slippagePct").value || "15");
-      const prio = parseFloat($("priorityFeeSol").value || "0.001");
-      if (!isValidBase58Pubkey(mint)) return showStatus("Masukkan Mint Address token yang valid dulu.", true);
-
-      const mode = localStorage.getItem(KEYS.mode) || "SIMULASI";
-      const tag = mode === "MAINNET" ? "[MAINNET PRE-CHECK SELL]" : "[SIMULASI SELL]";
-      showStatus(`${tag} Rute=${route} | Slippage=${slip}% | Prio=${prio} SOL (pastikan tidak di tengah migrasi).`);
-      appendLog(`${tag} Mint=${mint.slice(0, 8)}... | Route=${route} | Slippage=${slip}% | Prio=${prio} SOL`);
-    };
-
-    $("btnScanReclaim").onclick = async () => {
-      const rpc = (localStorage.getItem(KEYS.rpc) || "").trim();
-      const pubkey = getSavedPubkey();
-      if (!rpc) return showStatus("Simpan RPC Alchemy dulu untuk scan token account.", true);
-      if (!pubkey) return showStatus("Buat/import wallet dulu untuk scan token account.", true);
-
-      $("reclaimEstimate").textContent = "Memindai token accounts via RPC...";
-      try {
-        const r = await fetch(rpc, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            jsonrpc: "2.0", id: 3, method: "getTokenAccountsByOwner",
-            params: [pubkey, { programId: TOKEN_PROGRAM_ID }, { encoding: "jsonParsed", commitment: "confirmed" }]
-          })
-        });
-        const j = await r.json();
-        if (j.error) throw new Error(j.error.message || "Error RPC");
-        const accounts = j.result?.value || [];
-        let emptyCount = 0;
-        let reclaimableSol = 0;
-
-        for (const item of accounts) {
-          const info = item.account?.data?.parsed?.info;
-          const amountStr = info?.tokenAmount?.amount || "0";
-          const lamports = Number(item.account?.lamports || 0);
-          if (amountStr === "0") {
-            emptyCount += 1;
-            reclaimableSol += lamports / 1e9;
+        try {
+          const r = await fetch(rpc, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              jsonrpc: "2.0", id: 2, method: "getAccountInfo",
+              params: [mint, { encoding: "jsonParsed", commitment: "confirmed" }]
+            })
+          });
+          const j = await r.json();
+          if (j.error) throw new Error(j.error.message || "Error RPC");
+          const acc = j.result?.value;
+          if (!acc) {
+            $("mintStatus").textContent = "Akun mint tidak ditemukan di Mainnet";
+            $("tokenPhase").textContent = "DIBLOKIR / TIDAK VALID";
+            $("routeAdvice").textContent = "Jangan eksekusi — pastikan alamat mint benar.";
+            appendLog("Mint tidak ditemukan di Mainnet: " + mint);
+            return showStatus("Akun mint tidak ditemukan di Solana Mainnet.", true);
           }
+
+          const owner = acc.owner || "-";
+          const parsedType = acc.data?.parsed?.type || "raw";
+          const supply = acc.data?.parsed?.info?.supply ?? "-";
+          $("mintStatus").textContent = `Valid (Owner: ${owner.slice(0, 8)}... | Tipe: ${parsedType} | Supply: ${supply})`;
+
+          if (mint.toLowerCase().endsWith("pump")) {
+            $("tokenPhase").textContent = "FASE PUMP.FUN (Cek Bonding Curve vs Pool PumpSwap)";
+            $("routeAdvice").textContent = "Jika masih bonding curve -> rute Pump.fun. Jika sudah migrasi -> arahkan SELL ke rute PumpSwap.";
+            if ($("sellRouteSelect").value === "AUTO") $("sellRouteSelect").value = "PUMPFUN";
+          } else {
+            $("tokenPhase").textContent = "SPL TOKEN / NON-SUFFIX PUMP (Perlu Verifikasi Pool Pump.fun / PumpSwap)";
+            $("routeAdvice").textContent = "Saring ketat: pastikan token berada di jalur Pump.fun / PumpSwap sebelum buy.";
+            if ($("sellRouteSelect").value === "AUTO") $("sellRouteSelect").value = "PUMPSWAP";
+          }
+          showStatus("Pengecekan mint & fase token selesai.");
+          appendLog(`Deteksi mint ${mint.slice(0, 8)}... selesai.`);
+        } catch (e) {
+          $("mintStatus").textContent = "Gagal cek mint via RPC";
+          $("tokenPhase").textContent = "Error jaringan/RPC";
+          $("routeAdvice").textContent = "-";
+          showStatus("Error RPC saat cek mint: " + (e.message || e), true);
         }
+      };
 
-        $("reclaimEstimate").textContent = `${emptyCount} akun kosong dari ${accounts.length} token account (~${reclaimableSol.toFixed(6)} SOL dapat di-reclaim)`;
-        showStatus("Pemindaian token account untuk Reclaim SOL selesai.");
-        appendLog(`Reclaim scan: ${emptyCount}/${accounts.length} akun kosong (~${reclaimableSol.toFixed(6)} SOL).`);
-      } catch (e) {
-        $("reclaimEstimate").textContent = "Gagal scan via RPC";
-        showStatus("Error RPC saat scan reclaim: " + (e.message || e), true);
-        appendLog("Error scan reclaim: " + (e.message || e));
-      }
-    };
+      $("btnSimBuy").onclick = () => {
+        const mint = $("mintInput").value.trim();
+        const buyAmt = parseFloat($("tradeAmountSol").value || "0");
+        const prio = parseFloat($("priorityFeeSol").value || "0");
+        const slip = parseFloat($("slippagePct").value || "15");
+        if (!isValidBase58Pubkey(mint)) return showStatus("Masukkan Mint Address token yang valid dulu.", true);
+        if (Number.isNaN(buyAmt) || buyAmt <= 0) return showStatus("Nominal Buy SOL harus lebih dari 0.", true);
 
-    $("btnClearLog").onclick = () => {
-      $("activityLog").textContent = "[Log Aktivitas] Log dibersihkan.";
-    };
+        const guard = evaluateGasGuard(buyAmt, Number.isNaN(prio) ? 0.001 : prio);
+        if (!guard.ok) return showStatus(guard.reason, true);
 
-    applyMode(localStorage.getItem(KEYS.mode) || "SIMULASI");
-    renderRpcStatus();
-    renderWalletSummary();
-    evaluateGasGuard(parseFloat($("tradeAmountSol").value || "0.01"), parseFloat($("priorityFeeSol").value || "0.001"));
+        const tag = guard.simulated ? "[SIMULASI BUY]" : "[MAINNET PRE-CHECK BUY]";
+        showStatus(`${tag} Order buy ${buyAmt} SOL (slippage ${slip}%) siap divalidasi.`);
+        appendLog(`${tag} Mint=${mint.slice(0, 8)}... | Buy=${buyAmt} SOL | Slippage=${slip}% | Prio=${prio} SOL`);
+      };
+
+      $("btnSimSell").onclick = () => {
+        const mint = $("mintInput").value.trim();
+        const route = $("sellRouteSelect").value;
+        const slip = parseFloat($("slippagePct").value || "15");
+        const prio = parseFloat($("priorityFeeSol").value || "0.001");
+        if (!isValidBase58Pubkey(mint)) return showStatus("Masukkan Mint Address token yang valid dulu.", true);
+
+        const mode = safeGetItem(KEYS.mode) || "SIMULASI";
+        const tag = mode === "MAINNET" ? "[MAINNET PRE-CHECK SELL]" : "[SIMULASI SELL]";
+        showStatus(`${tag} Rute=${route} | Slippage=${slip}% | Prio=${prio} SOL (pastikan tidak di tengah migrasi).`);
+        appendLog(`${tag} Mint=${mint.slice(0, 8)}... | Route=${route} | Slippage=${slip}% | Prio=${prio} SOL`);
+      };
+
+      $("btnScanReclaim").onclick = async () => {
+        const rpc = (safeGetItem(KEYS.rpc) || "").trim();
+        const pubkey = getSavedPubkey();
+        if (!rpc) return showStatus("Simpan RPC Alchemy dulu untuk scan token account.", true);
+        if (!pubkey) return showStatus("Buat/import wallet dulu untuk scan token account.", true);
+
+        $("reclaimEstimate").textContent = "Memindai token accounts via RPC...";
+        try {
+          const r = await fetch(rpc, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              jsonrpc: "2.0", id: 3, method: "getTokenAccountsByOwner",
+              params: [pubkey, { programId: TOKEN_PROGRAM_ID }, { encoding: "jsonParsed", commitment: "confirmed" }]
+            })
+          });
+          const j = await r.json();
+          if (j.error) throw new Error(j.error.message || "Error RPC");
+          const accounts = j.result?.value || [];
+          let emptyCount = 0;
+          let reclaimableSol = 0;
+
+          for (const item of accounts) {
+            const info = item.account?.data?.parsed?.info;
+            const amountStr = info?.tokenAmount?.amount || "0";
+            const lamports = Number(item.account?.lamports || 0);
+            if (amountStr === "0") {
+              emptyCount += 1;
+              reclaimableSol += lamports / 1e9;
+            }
+          }
+
+          $("reclaimEstimate").textContent = `${emptyCount} akun kosong dari ${accounts.length} token account (~${reclaimableSol.toFixed(6)} SOL dapat di-reclaim)`;
+          showStatus("Pemindaian token account untuk Reclaim SOL selesai.");
+          appendLog(`Reclaim scan: ${emptyCount}/${accounts.length} akun kosong (~${reclaimableSol.toFixed(6)} SOL).`);
+        } catch (e) {
+          $("reclaimEstimate").textContent = "Gagal scan via RPC";
+          showStatus("Error RPC saat scan reclaim: " + (e.message || e), true);
+          appendLog("Error scan reclaim: " + (e.message || e));
+        }
+      };
+
+      $("btnClearLog").onclick = () => {
+        $("activityLog").textContent = "[Log Aktivitas] Log dibersihkan.";
+      };
+    }
+
+    function initApp() {
+      bindAllEvents();
+      applyMode(safeGetItem(KEYS.mode) || "SIMULASI");
+      renderRpcStatus();
+      renderWalletSummary();
+      evaluateGasGuard(parseFloat($("tradeAmountSol").value || "0.01"), parseFloat($("priorityFeeSol").value || "0.001"));
+      appendLog("Aplikasi Super Trading V Lite siap digunakan.");
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
